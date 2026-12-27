@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ground {
+  stroke: var(--color-border-strong);
+  stroke-width: 6;
+}
+
+.frame {
+  stroke: color-mix(in srgb, var(--color-text) var(--text-mix), var(--accent));
+  stroke-width: 11;
+}
+
+.rope {
+  stroke: var(--color-text-faint);
+  stroke-width: 4;
+}
+
+.man {
+  stroke: var(--color-text);
+  stroke-width: 8;
+}
+
+.part {
+  stroke-dasharray: 1 2;
+  animation: draw-part 420ms var(--ease-in-out) both;
+}
+
+.hanging {
+  transform-origin: 200px 24px;
+  animation: sway 3.2s infinite alternate var(--ease-in-out);
+
+  .hanged & {
+    animation-duration: 0.9s;
+  }
+}
+
+.hanged .man {
+  stroke: var(--color-danger);
+}
+
+/* Off the rope and jumping for joy. */
+.free {
+  stroke: var(--color-success);
+  animation: jump 560ms infinite alternate var(--ease-out);
+}
+
+@keyframes draw-part {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(2.6deg);
+  }
+  to {
+    transform: rotate(-2.6deg);
+  }
+}
+
+@keyframes jump {
+  to {
+    transform: translateY(-34px);
+  }
+}

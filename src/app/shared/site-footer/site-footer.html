@@ -1,0 +1,19 @@
+<footer class="container">
+  <div>
+    <p class="name">Games 4 Fun</p>
+    <p class="by">
+      Designed and built by
+      <a href="https://adityadangi-portfolio.netlify.app" target="_blank" rel="noopener"
+        >Aditya Singh Dangi</a
+      >.
+      <a href="https://github.com/Aditya-Dangi/Games" target="_blank" rel="noopener"
+        >See the code</a
+      >
+    </p>
+  </div>
+  <nav aria-label="All games">
+    @for (game of games; track game.id) {
+      <a [routerLink]="game.route">{{ game.title }}</a>
+    }
+  </nav>
+</footer>

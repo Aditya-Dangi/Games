@@ -1,0 +1,9 @@
+@for (word of words(); track $index) {
+  <span class="word">
+    @for (item of word; track item.order) {
+      <span class="letter" [style.--order]="item.order"
+        ><span class="cube" [attr.data-face]="item.letter">{{ item.letter }}</span></span
+      >
+    }
+  </span>
+}

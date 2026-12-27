@@ -1,0 +1,68 @@
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 650;
+  text-align: left;
+
+  &:hover svg {
+    opacity: 1;
+    rotate: -12deg;
+  }
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition:
+    rotate 260ms var(--ease-spring),
+    opacity var(--duration-fast);
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+}
+
+.problem {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: var(--color-danger);
+  color: var(--color-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

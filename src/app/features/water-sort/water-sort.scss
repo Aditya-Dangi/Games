@@ -1,0 +1,152 @@
+.top {
+  width: min(100%, 300px);
+}
+
+.table {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 680px);
+  min-height: clamp(400px, 100dvh - 380px, 560px);
+  padding: var(--space-7) var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.rack {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 38px clamp(10px, 2.6vw, 24px);
+  max-width: 520px;
+}
+
+.tube {
+  --w: clamp(42px, 11vw, 54px);
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 3.2);
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: transform 280ms var(--ease-out);
+
+  &.selected {
+    transform: translateY(-20px);
+  }
+
+  &.pouring {
+    z-index: 5;
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--side) * 62deg));
+  }
+
+  &.refused {
+    animation: refuse 320ms;
+  }
+}
+
+.glass {
+  display: flex;
+  flex-direction: column-reverse;
+  height: 100%;
+  padding: 5px;
+  overflow: hidden;
+  border: 3px solid color-mix(in srgb, var(--color-text) 38%, transparent);
+  border-top-width: 0;
+  border-radius: 6px 6px 999px 999px;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-text) 14%, transparent) 0 14%,
+      transparent 15%
+    ),
+    color-mix(in srgb, var(--color-text) 5%, transparent);
+
+  i {
+    flex: none;
+    height: 23.5%;
+    transform-origin: bottom;
+    box-shadow: inset 9px 0 0 -3px rgba(255, 255, 255, 0.24);
+    animation: rise 360ms var(--ease-out);
+  }
+
+  i:first-child {
+    border-radius: 0 0 999px 999px;
+  }
+
+  i:last-child {
+    border-top: 3px solid rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* The rim. */
+.tube::before {
+  content: '';
+  position: absolute;
+  inset: -4px -4px auto;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-text-faint);
+}
+
+.selected::before {
+  background: var(--color-text);
+}
+
+.hint-from::before,
+.hint-to::before {
+  background: var(--accent);
+}
+
+.hint-from,
+.hint-to {
+  &::after {
+    content: '';
+    position: absolute;
+    top: -34px;
+    left: calc(50% - 10px);
+    width: 20px;
+    height: 14px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    animation: nudge 520ms infinite alternate ease-in-out;
+  }
+}
+
+.hint-to::after {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.complete .glass {
+  border-color: var(--color-text);
+  animation: complete 520ms var(--ease-spring);
+}
+
+@keyframes rise {
+  from {
+    height: 0;
+  }
+}
+
+@keyframes refuse {
+  25%,
+  75% {
+    translate: -6px 0;
+  }
+  50% {
+    translate: 6px 0;
+  }
+}
+
+@keyframes nudge {
+  to {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes complete {
+  40% {
+    transform: translateY(-14px);
+  }
+}

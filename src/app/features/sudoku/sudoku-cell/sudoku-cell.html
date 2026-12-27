@@ -1,13 +1,24 @@
 <button
   type="button"
-  class="cell"
   [class.given]="cell().given"
   [class.selected]="selected()"
-  [class.peer]="peer() && !selected()"
+  [class.peer]="peer()"
+  [class.same]="same()"
+  [class.clue]="clue()"
   [class.invalid]="invalid()"
-  [class.border-right]="col() === 2 || col() === 5"
-  [class.border-bottom]="row() === 2 || row() === 5"
+  [class.edge-right]="col() === 2 || col() === 5"
+  [class.edge-bottom]="row() === 2 || row() === 5"
+  [attr.aria-label]="label()"
+  [attr.aria-pressed]="selected()"
   (click)="cellClick.emit()"
 >
-  {{ cell().value ?? '' }}
+  @if (cell().value; as value) {
+    <span class="value">{{ value }}</span>
+  } @else if (cell().notes.length) {
+    <span class="notes">
+      @for (digit of digits; track digit) {
+        <i>{{ cell().notes.includes(digit) ? digit : '' }}</i>
+      }
+    </span>
+  }
 </button>

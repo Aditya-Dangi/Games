@@ -1,44 +1,109 @@
-<app-game-page-header
-  title="Tic-Tac-Toe"
-  subtitle="Player 1 is X, Player 2 is O. Take turns on the same device — line up three to win."
-  accentVar="--accent-ttt"
-/>
+<app-game-page-header gameId="tic-tac-toe" />
 
-<section class="container game">
-  <div class="turn-indicators">
-    <div class="turn-indicator" [class.active-turn]="store.status() === 'playing' && store.turn() === 'X'">
-      <span class="dot p1"></span> Player 1 (X)
+<section class="container play" style="--accent: var(--accent-ttt)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Who is playing"
+        [options]="modes"
+        [value]="store.mode()"
+        (picked)="store.setMode($event)"
+      />
+      @if (store.mode() === 'ai') {
+        <app-segmented
+          label="AI strength"
+          [options]="levels"
+          [value]="store.level()"
+          (picked)="store.setLevel($event)"
+        />
+      }
     </div>
-    <div class="turn-indicator" [class.active-turn]="store.status() === 'playing' && store.turn() === 'O'">
-      <span class="dot p2"></span> Player 2 (O)
+
+    <app-player-bar
+      unit="wins"
+      [mode]="store.mode()"
+      [scores]="[store.wins()[1], store.wins()[2]]"
+      [active]="active()"
+      [thinking]="store.aiToMove()"
+    />
+
+    <div
+      class="board"
+      [class.over]="store.status() !== 'playing'"
+      [class.o-turn]="store.turn() === 'O'"
+    >
+      @for (i of cells; track i) {
+        <button
+          type="button"
+          [disabled]="store.status() !== 'playing' || !!store.board()[i] || store.aiToMove()"
+          [class.winning]="store.winLine()?.includes(i)"
+          [class.filled]="store.board()[i]"
+          [attr.data-outlook]="store.outlook()[i]"
+          [attr.aria-label]="cellLabel(i)"
+          (click)="store.move(i)"
+        >
+          @if (store.board()[i] === 'X') {
+            <svg viewBox="0 0 100 100" class="mark x" aria-hidden="true">
+              <path d="M24 24 76 76" pathLength="1" />
+              <path d="M76 24 24 76" pathLength="1" />
+            </svg>
+          } @else if (store.board()[i] === 'O') {
+            <svg viewBox="0 0 100 100" class="mark o" aria-hidden="true">
+              <circle cx="50" cy="50" r="28" pathLength="1" transform="rotate(-90 50 50)" />
+            </svg>
+          }
+        </button>
+      }
+      @if (strike()) {
+        <svg viewBox="0 0 300 300" class="strike" aria-hidden="true">
+          <path [attr.d]="strike()" pathLength="1" />
+        </svg>
+      }
+    </div>
+
+    <div class="after" aria-live="polite">
+      @if (verdict()) {
+        <h2>{{ verdict() }}</h2>
+        <button type="button" class="btn btn-primary" (click)="store.nextRound()">
+          Next round
+        </button>
+      }
     </div>
   </div>
 
-  <p class="status" [class.win]="store.status() === 'won'">{{ statusMessage() }}</p>
-
-  <div class="board">
-    @for (i of cellIndices; track i) {
+  <aside class="play-side">
+    <div class="panel">
+      <h2>See what the AI sees</h2>
+      <p>
+        It plays out every way the game can end from here, assuming neither side slips up. Turn this
+        on to mark each square with the result.
+      </p>
       <button
         type="button"
-        class="cell"
-        [class.win-cell]="store.winLine()?.includes(i)"
-        [disabled]="!!store.board()[i] || store.status() !== 'playing'"
-        (click)="store.move(i)"
-        [attr.aria-label]="'Cell ' + (i + 1) + (store.board()[i] ? ', ' + store.board()[i] : ', empty')"
+        class="btn btn-ghost"
+        [attr.aria-pressed]="store.showOutlook()"
+        (click)="store.showOutlook.set(!store.showOutlook())"
       >
-        {{ store.board()[i] }}
+        {{ store.showOutlook() ? 'Hide the analysis' : 'Show the analysis' }}
       </button>
-    }
-  </div>
+      @if (store.showOutlook()) {
+        <ul class="key">
+          <li data-outlook="win">Wins</li>
+          <li data-outlook="draw">Draws</li>
+          <li data-outlook="loss">Loses</li>
+        </ul>
+      }
+    </div>
 
-  <div class="scoreboard">
-    <span>Player 1: {{ store.score().p1 }}</span>
-    <span>Player 2: {{ store.score().p2 }}</span>
-    <span>Ties: {{ store.score().ties }}</span>
-  </div>
-
-  <div class="actions">
-    <button type="button" class="btn btn-primary" (click)="store.newRound()">New Round</button>
-    <button type="button" class="btn btn-ghost" (click)="store.resetScore()">Reset Score</button>
-  </div>
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Draws</dt>
+          <dd>{{ store.draws() }}</dd>
+        </div>
+      </dl>
+      <p>Whoever starts has the edge, so the first move swaps every round.</p>
+      <button type="button" class="btn btn-ghost" (click)="store.resetScore()">Start over</button>
+    </div>
+  </aside>
 </section>

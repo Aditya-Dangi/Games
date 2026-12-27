@@ -1,0 +1,71 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.24em;
+}
+
+/* Clips the letters while they rise; the padding keeps descenders visible. */
+.word {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0.06em 0.02em 0.2em;
+  margin: -0.06em -0.02em -0.2em;
+}
+
+.letter {
+  display: inline-block;
+  animation: letter-rise 1000ms var(--ease-out) both;
+  animation-delay: calc(80ms + var(--order) * 34ms);
+}
+
+.cube {
+  position: relative;
+  display: inline-block;
+  pointer-events: none;
+
+  &.turning {
+    transform-origin: 50% 50% -0.46em;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    animation: letter-turn 900ms both;
+  }
+
+  &.turning::before,
+  &.turning::after {
+    content: attr(data-face);
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50% -0.46em;
+    backface-visibility: hidden;
+  }
+
+  &.turning::before {
+    color: var(--color-primary);
+    transform: rotateX(-90deg);
+  }
+
+  &.turning::after {
+    transform: rotateX(-180deg);
+  }
+}
+
+@keyframes letter-rise {
+  from {
+    transform: translate3d(0, 125%, 0);
+  }
+}
+
+@keyframes letter-turn {
+  from {
+    transform: perspective(5em) rotateX(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  44%,
+  54% {
+    transform: perspective(5em) rotateX(90deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  to {
+    transform: perspective(5em) rotateX(180deg);
+  }
+}

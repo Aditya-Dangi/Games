@@ -1,0 +1,8 @@
+<div class="card">
+  <h2>{{ heading() }}</h2>
+  @if (detail()) {
+    <p>{{ detail() }}</p>
+  }
+  <button type="button" class="btn btn-dark" (click)="again.emit()">{{ action() }}</button>
+  <a routerLink="/scores">See all scores</a>
+</div>

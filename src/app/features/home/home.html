@@ -1,55 +1,78 @@
-<section class="hero">
-  <div class="container hero-inner">
-    <div class="hero-copy">
-      <p class="eyebrow">Games 4 Fun · {{ games.length }} games, zero installs</p>
-      <h1>Pick a game. Play in seconds.</h1>
-      <p class="lede">
-        A small hub of proper mini-games — a logic puzzle, a reflex test, and a
-        stack of fast, same-device 2-player duels for you and a friend. No
-        downloads, no sign-up, just play.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" [routerLink]="featuredGame.route">Play {{ featuredGame.title }}</a>
-        <a class="btn btn-ghost" href="#game-grid">Browse all games</a>
-      </div>
+<section class="container hero">
+  <div class="copy">
+    <h1>
+      <span class="visually-hidden">Games 4 Fun</span>
+      <app-kinetic-text class="line" text="Games" />
+      <app-kinetic-text class="line" text="4 Fun" />
+    </h1>
+    <p class="lede">
+      Twenty games to play alone, with friends, or against an AI that learns how you play.
+    </p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" (click)="scrollTo(gamesSection)">
+        Browse the games
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="navigation.openFinder()">
+        Find me a game
+      </button>
     </div>
+  </div>
+  <app-hero-board />
+</section>
 
-    <a class="featured-card" [routerLink]="featuredGame.route" [style.--accent]="'var(' + featuredGame.accentVar + ')'">
-      <span class="badge featured-badge">Featured</span>
-      <div class="featured-icon">
-        <app-game-icon [id]="featuredGame.icon" />
-      </div>
-      <h2>{{ featuredGame.title }}</h2>
-      <p>{{ featuredGame.tagline }}</p>
-      <span class="cta">Play now →</span>
-    </a>
+@if (stats.totalPlays()) {
+  <section class="container record" aria-label="Your record">
+    <p>
+      You’ve finished <b>{{ stats.totalPlays() }}</b>
+      {{ stats.totalPlays() === 1 ? 'game' : 'games' }} and tried <b>{{ stats.gamesTried() }}</b> of
+      {{ games.length }}.
+      @if (stats.aiWins() + stats.aiLosses()) {
+        Against the AI it’s <b>{{ stats.aiWins() }}–{{ stats.aiLosses() }}</b>
+        {{ stats.aiWins() >= stats.aiLosses() ? 'to you' : 'to it' }}.
+      }
+      <a routerLink="/scores">See all scores</a>
+    </p>
+  </section>
+}
+
+<section class="container catalog" id="games" #gamesSection>
+  <div class="catalog-head">
+    <h2>Pick one and play</h2>
+    <app-segmented
+      label="Filter games"
+      [options]="filters"
+      [value]="filter()"
+      (picked)="filter.set($event)"
+    />
+  </div>
+  <div class="posters" [class.filtered]="filter() !== 'all'">
+    @for (game of shownGames(); track game.id) {
+      <app-game-card class="reveal" [game]="game" />
+    }
   </div>
 </section>
 
-<section class="catalog container" id="game-grid">
-  <div class="catalog-header">
-    <h2>All games</h2>
-    <div class="filters" role="group" aria-label="Filter games by category">
-      @for (category of categories; track category) {
-        <button
-          type="button"
-          class="chip"
-          [class.active]="activeCategory() === category"
-          (click)="setCategory(category)"
-        >
-          {{ category === 'all' ? 'All' : categoryLabels[category] }}
-        </button>
-      }
-    </div>
+<section class="container ai" id="ai">
+  <div class="ai-intro">
+    <h2>There’s an AI in nearly every one</h2>
+    <p>
+      Each has its own, and they all think in your browser. Nothing you play, and nothing your
+      camera sees, is sent anywhere.
+    </p>
   </div>
-
-  @if (filteredGames().length) {
-    <div class="grid">
-      @for (game of filteredGames(); track game.id) {
-        <app-game-card [game]="game" />
-      }
-    </div>
-  } @else {
-    <p class="empty-state">No games in this category yet — check back soon.</p>
-  }
+  <ul>
+    @for (game of smartGames; track game.id) {
+      <li class="reveal">
+        <a
+          [routerLink]="game.route"
+          [queryParams]="game.vsAi ? { vs: 'ai' } : null"
+          [style.--accent]="'var(' + game.accentVar + ')'"
+        >
+          <h3>{{ game.title }}</h3>
+          <p>{{ game.ai }}</p>
+          <span>{{ game.vsAi ? 'Play against it' : 'Try it' }}</span>
+        </a>
+      </li>
+    }
+  </ul>
 </section>

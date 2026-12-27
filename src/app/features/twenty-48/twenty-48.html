@@ -1,0 +1,103 @@
+<app-game-page-header gameId="2048" />
+
+<section class="container play" style="--accent: var(--accent-2048)">
+  <div class="play-board">
+    <dl class="figures top">
+      <div>
+        <dt>Score</dt>
+        <dd aria-live="polite">{{ store.score() }}</dd>
+      </div>
+      <div>
+        <dt>Highest tile</dt>
+        <dd>{{ store.highest() }}</dd>
+      </div>
+      <div>
+        <dt>Your best</dt>
+        <dd>{{ store.best() || '–' }}</dd>
+      </div>
+    </dl>
+
+    <div class="board" appSwipe (swiped)="play($event)">
+      <div class="cells">
+        @for (cell of cells; track cell) {
+          <span></span>
+        }
+        @for (tile of store.tiles(); track tile.id) {
+          <div
+            class="tile"
+            [class.absorbed]="tile.absorbed"
+            [style.--row]="(tile.cell - (tile.cell % 4)) / 4"
+            [style.--col]="tile.cell % 4"
+          >
+            <b
+              [class]="tile.fresh ?? ''"
+              [style.background]="colour(tile.power)"
+              [style.--digits]="('' + value(tile.power)).length"
+            >
+              {{ value(tile.power) }}
+            </b>
+          </div>
+        }
+      </div>
+      @if (arrow()) {
+        <svg class="arrow" viewBox="0 0 100 100" [style.rotate]="arrow()" aria-hidden="true">
+          <path d="M50 88V16M20 46l30-30 30 30" />
+        </svg>
+      }
+      @if (store.over()) {
+        <app-game-result
+          heading="No moves left"
+          [detail]="resultDetail()"
+          (again)="store.restart()"
+        />
+      }
+    </div>
+    <p class="how">Arrow keys, or swipe the board.</p>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>It thinks ahead</h2>
+      <p>
+        For each move, the AI pictures the tiles that could appear next, and picks the move that
+        works out best on average. Let it play and it often gets to 2048.
+      </p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="store.over() || store.autoplay()"
+          (click)="store.showHint()"
+        >
+          Suggest a move
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="store.over()"
+          [attr.aria-pressed]="store.autoplay()"
+          (click)="store.toggleAutoplay()"
+        >
+          {{ store.autoplay() ? 'Take over' : 'Let it play' }}
+        </button>
+      </div>
+      <p aria-live="polite" class="visually-hidden">
+        {{ store.hint() ? 'Move ' + store.hint() : '' }}
+      </p>
+    </div>
+    <div class="panel">
+      <p>Keep your biggest tile in one corner, and build down from it.</p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="!store.undosLeft()"
+          (click)="store.undo()"
+        >
+          Undo
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="store.restart()">Start over</button>
+      </div>
+    </div>
+  </aside>
+</section>

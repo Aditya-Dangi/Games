@@ -1,0 +1,26 @@
+<div class="scene" appPointerTilt [wholePage]="true">
+  <div class="plane" role="group" aria-label="Tic-Tac-Toe against the AI">
+    <div class="slab"></div>
+    @for (i of cells; track i) {
+      <div class="tile" [class.winning]="outcome().line?.includes(i)" [style.--order]="i">
+        <span class="wall south"></span>
+        <span class="wall west"></span>
+        <button type="button" class="top" [attr.aria-label]="label(i)" (click)="tap(i)"></button>
+        @if (board()[i]; as mark) {
+          <span class="piece" [class.o]="mark === 'O'" aria-hidden="true">
+            @for (slice of slices; track slice) {
+              <svg viewBox="0 0 100 100" [style.--slice]="slice" [class.lid]="$last">
+                @if (mark === 'X') {
+                  <path d="M27 27 73 73M73 27 27 73" />
+                } @else {
+                  <circle cx="50" cy="50" r="25" />
+                }
+              </svg>
+            }
+          </span>
+        }
+      </div>
+    }
+  </div>
+</div>
+<p [attr.aria-live]="demo() ? 'off' : 'polite'">{{ caption() }}</p>

@@ -1,0 +1,28 @@
+@if (editing()) {
+  <input
+    #field
+    type="text"
+    autocomplete="off"
+    spellcheck="false"
+    enterkeyhint="done"
+    [attr.maxlength]="mostLetters"
+    [attr.aria-label]="'New name for ' + name()"
+    [attr.aria-invalid]="problem() ? true : null"
+    [value]="name()"
+    (input)="problem.set('')"
+    (keydown.enter)="submit(field.value)"
+    (keydown.escape)="close()"
+    (blur)="leave(field.value)"
+  />
+  @if (problem()) {
+    <span class="problem" role="alert">{{ problem() }}</span>
+  }
+} @else {
+  <button #button type="button" title="Change name" (click)="edit()">
+    <span class="name">{{ name() }}</span>
+    <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
+      <path d="M9.3 2.300 11.700 4.700 4.900 11.500l-3 .6.600-3Z" />
+    </svg>
+    <span class="visually-hidden">, change name</span>
+  </button>
+}

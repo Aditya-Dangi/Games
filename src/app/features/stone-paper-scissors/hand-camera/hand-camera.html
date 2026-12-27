@@ -1,0 +1,30 @@
+<div
+  class="view"
+  [class.live]="state() === 'on'"
+  [class.hidden]="state() === 'off' || state() === 'failed'"
+>
+  <video #video muted playsinline aria-label="Your camera"></video>
+  @if (state() === 'starting') {
+    <p class="loading">Loading the hand model, about 11 MB the first time…</p>
+  }
+  @if (state() === 'on') {
+    <div class="reading">
+      @if (seen(); as move) {
+        <app-throw-icon class="icon" [move]="move" />
+        <span>{{ move }}</span>
+      } @else {
+        <span>Show a fist, a flat hand or two fingers</span>
+      }
+      <span class="hold" [style.scale]="held() + ' 1'"></span>
+    </div>
+  }
+</div>
+
+@if (state() === 'on' || state() === 'starting') {
+  <button type="button" class="btn btn-ghost" (click)="stop()">Turn the camera off</button>
+} @else {
+  <button type="button" class="btn btn-primary" (click)="start()">Play with your hand</button>
+}
+@if (state() === 'failed') {
+  <p class="problem" role="alert">{{ problem() }}</p>
+}

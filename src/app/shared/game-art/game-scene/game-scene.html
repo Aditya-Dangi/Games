@@ -1,0 +1,272 @@
+@switch (id()) {
+  @case ('block-fit') {
+    <svg:g transform="translate(70 26)">
+      @for (cell of blockCells; track $index) {
+        <rect
+          [attr.x]="cell.x + 2"
+          [attr.y]="cell.y + 2"
+          width="44"
+          height="44"
+          rx="8"
+          [class]="cell.fill"
+          [class.clears]="cell.clears"
+        />
+      }
+      <g class="slot-in">
+        <rect x="146" y="194" width="44" height="44" rx="8" class="fill-red" />
+        <rect x="194" y="194" width="44" height="44" rx="8" class="fill-red" />
+        <rect x="194" y="146" width="44" height="44" rx="8" class="fill-red" />
+      </g>
+    </svg:g>
+  }
+  @case ('fruit-merge') {
+    <svg:g>
+      <circle cx="132" cy="196" r="76" class="fill-ink" />
+      <path
+        d="M88 142c-8 34-8 76 0 108M132 122v148M176 142c8 34 8 76 0 108"
+        class="thin paper-line faint"
+      />
+      <circle cx="262" cy="212" r="60" class="fill-paper" />
+      <path d="M262 154c2-16 12-26 28-28-2 16-12 26-28 28Z" class="fill-ink" />
+      <g class="face paper-face">
+        <circle cx="110" cy="190" r="7" />
+        <circle cx="154" cy="190" r="7" />
+        <path d="M122 208q10 10 20 0" />
+      </g>
+      <g class="face">
+        <circle cx="244" cy="206" r="6" />
+        <circle cx="280" cy="206" r="6" />
+        <path d="M254 222q8 8 16 0" />
+      </g>
+      <g class="plop">
+        <circle cx="214" cy="116" r="38" class="fill-red" />
+        <path d="M214 80c0-14 8-24 22-28" class="thin" />
+        <g class="face">
+          <circle cx="202" cy="114" r="5" />
+          <circle cx="226" cy="114" r="5" />
+          <path d="M208 125q6 6 12 0" />
+        </g>
+      </g>
+    </svg:g>
+  }
+  @case ('2048') {
+    @for (tile of numberTiles; track tile.value) {
+      <svg:g [attr.transform]="'translate(' + tile.x + ' ' + tile.y + ')'">
+        <g class="nudge" [style.--step]="$index">
+          <rect width="112" height="112" rx="18" [class]="tile.fill" />
+          <text x="56" y="84" [class]="tile.text + ' huge'">{{ tile.value }}</text>
+        </g>
+      </svg:g>
+    }
+  }
+  @case ('queens') {
+    <svg:g transform="translate(70 25)">
+      @for (cell of queenCells; track $index) {
+        <rect [attr.x]="cell.x" [attr.y]="cell.y" width="60" height="60" [class]="cell.fill" />
+      }
+      <path
+        d="M0 0h240v240H0ZM120 0v120M0 60h60v60h180M120 120v60M60 120h60M120 180H60v60M60 120v0"
+        class="line border"
+      />
+      @for (crown of crowns; track $index) {
+        <g [attr.transform]="'translate(' + crown.x + ' ' + crown.y + ')'">
+          <g class="arrive" [style.--step]="$index">
+            <path d="M14 42 10 20l11 9 9-14 9 14 11-9-4 22Z" class="fill-ink" />
+          </g>
+        </g>
+      }
+    </svg:g>
+  }
+  @case ('water-sort') {
+    <svg:g transform="translate(-30 0)">
+      @for (tube of tubes; track tube.x) {
+        <g [attr.transform]="'translate(' + tube.x + ' 86)'">
+          <rect x="5" y="0" width="50" height="172" rx="25" class="fill-tint" />
+          @for (layer of tube.layers; track $index) {
+            <path
+              [attr.d]="$index ? 'M5 0h50v38H5Z' : 'M5 0h50v13a25 25 0 0 1-50 0Z'"
+              [attr.transform]="'translate(0 ' + (134 - $index * 38) + ')'"
+              [class]="layer"
+            />
+          }
+          @if ($index === 0) {
+            <rect x="5" y="20" width="50" height="38" class="fill-red fills" />
+          }
+          <path d="M5-4v151a25 25 0 0 0 50 0V-4" class="line glass" />
+        </g>
+      }
+      <g class="tips">
+        <rect x="65" y="86" width="50" height="172" rx="25" class="fill-tint" />
+        <path d="M65 172h50v61a25 25 0 0 1-50 0Z" class="fill-paper" />
+        <rect x="65" y="134" width="50" height="38" class="fill-red empties" />
+        <path d="M65 82v151a25 25 0 0 0 50 0V82" class="line glass" />
+      </g>
+    </svg:g>
+  }
+  @case ('word-groups') {
+    <svg:g transform="translate(36 32)">
+      @for (word of words; track $index) {
+        <g [attr.transform]="'translate(' + word.x + ' ' + word.y + ')'">
+          <g [class.picks]="word.picked >= 0" [style.--step]="word.picked">
+            <rect
+              width="96"
+              height="50"
+              rx="10"
+              [class]="word.picked >= 0 ? 'fill-red' : $index % 2 ? 'fill-paper' : 'fill-ink'"
+            />
+            <path
+              [attr.d]="$index % 3 ? 'M24 25h48' : 'M18 25h28M58 25h20'"
+              [class]="word.picked < 0 && $index % 2 === 0 ? 'thin paper-line' : 'thin'"
+            />
+          </g>
+        </g>
+      }
+    </svg:g>
+  }
+  @case ('chess') {
+    <svg:g transform="translate(16 164)">
+      @for (cell of chessCells; track $index) {
+        <rect [attr.x]="cell.x" [attr.y]="cell.y" width="58" height="58" [class]="cell.fill" />
+      }
+    </svg:g>
+    <svg:g class="line piece">
+      <circle cx="277" cy="92" r="20" class="fill-red" />
+      <path d="M254 176c0-28 14-34 16-54h14c2 20 16 26 16 54Z" class="fill-red" />
+      <path d="M244 176h66v18h-66Z" class="fill-red" />
+    </svg:g>
+    <svg:g class="line piece gallop">
+      <path
+        d="M80 176c0-38 30-44 32-68-14 2-22 18-36 18-12 0-18-12-12-22l26-34c8-12 18-16 30-16l6-14 16 18c26 14 36 40 36 72 0 20-4 32-4 46Z"
+        class="fill-paper"
+      />
+      <circle cx="106" cy="82" r="5" class="fill-ink" />
+      <path d="M68 176h116v20H68Z" class="fill-paper" />
+    </svg:g>
+  }
+  @case ('ludo') {
+    <svg:g transform="translate(70 25)">
+      <rect width="240" height="240" rx="18" class="fill-paper" />
+      <path
+        d="M0 18A18 18 0 0 1 18 0h78v96H0ZM144 144h96v78a18 18 0 0 1-18 18h-78Z"
+        class="fill-ink"
+      />
+      <path
+        d="M144 0h78a18 18 0 0 1 18 18v78h-96ZM0 144h96v96H18a18 18 0 0 1-18-18Z"
+        class="fill-tint-ink"
+      />
+      <path d="M104 0v240M136 0v240M0 104h240M0 136h240" class="thin hair" />
+      <path d="M96 96h48v48H96Z" class="fill-accent" />
+      <path d="M96 96l48 48M144 96l-48 48" class="thin hair" />
+      <circle cx="48" cy="48" r="26" class="fill-paper" />
+      <circle cx="192" cy="192" r="26" class="fill-paper" />
+      <g class="walks">
+        <circle cx="24" cy="120" r="15" class="fill-ink" />
+        <circle cx="24" cy="120" r="5" class="fill-paper" />
+      </g>
+    </svg:g>
+    <svg:g class="tumbles">
+      <rect x="262" y="26" width="86" height="86" rx="18" class="fill-ink" />
+      <circle cx="284" cy="48" r="8" class="fill-paper" />
+      <circle cx="326" cy="48" r="8" class="fill-paper" />
+      <circle cx="305" cy="69" r="8" class="fill-paper" />
+      <circle cx="284" cy="90" r="8" class="fill-paper" />
+      <circle cx="326" cy="90" r="8" class="fill-paper" />
+    </svg:g>
+  }
+  @case ('four-in-a-row') {
+    <svg:g transform="translate(48 28)">
+      <rect width="284" height="232" rx="22" class="fill-ink" />
+      @for (hole of fourHoles; track $index) {
+        <circle [attr.cx]="hole.x" [attr.cy]="hole.y" r="21" class="fill-accent" />
+      }
+      @for (disc of fourDiscs; track $index) {
+        <circle
+          [attr.cx]="38 + disc.col * 52"
+          [attr.cy]="38 + disc.row * 52"
+          r="21"
+          [class]="disc.fill + ' falls'"
+          [style.--step]="$index"
+        />
+      }
+    </svg:g>
+  }
+  @case ('snake') {
+    <svg:g>
+      <path d="M50 232h70v-70H60V72h90v90h70v66h70v-96h-60V62h40" class="line track" />
+      <path
+        d="M50 232h70v-70H60V72h90v90h70v66h70v-96h-60V62h40"
+        pathLength="100"
+        class="line slides"
+      />
+      <g class="ripe">
+        <circle cx="310" cy="64" r="21" class="fill-red" />
+        <path d="M310 44c1-12 8-18 18-20-1 12-8 19-18 20Z" class="fill-ink" />
+      </g>
+    </svg:g>
+  }
+  @case ('falling-blocks') {
+    <svg:g transform="translate(76 13)">
+      @for (square of stack; track $index) {
+        <rect
+          [attr.x]="square[0] * 38 + 1"
+          [attr.y]="square[1] * 38 + 37"
+          width="36"
+          height="36"
+          rx="6"
+          [class]="square[2]"
+        />
+      }
+      <g class="drops">
+        <rect x="77" y="189" width="36" height="36" rx="6" class="fill-red" />
+        <rect x="115" y="189" width="36" height="36" rx="6" class="fill-red" />
+        <rect x="153" y="189" width="36" height="36" rx="6" class="fill-red" />
+        <rect x="115" y="227" width="36" height="36" rx="6" class="fill-red" />
+      </g>
+      <path d="M-8 40v234h244V40" class="line glass" />
+    </svg:g>
+  }
+  @case ('minesweeper') {
+    <svg:g transform="translate(48 38)">
+      @for (cell of mineCells; track $index) {
+        <g [attr.transform]="'translate(' + cell.x + ' ' + cell.y + ')'">
+          <rect
+            width="67"
+            height="67"
+            rx="10"
+            [class]="cell.covered ? 'fill-ink' : cell.text ? 'fill-paper' : 'fill-shade'"
+          />
+          @if (cell.flag) {
+            <path d="M25 14v40" class="thin paper-line" />
+            <path d="M28 14l26 12-26 12Z" class="fill-red waves" />
+          } @else if (cell.mine) {
+            <g class="ticks">
+              <path d="M33 12v42M12 33h42M18 18l30 30M48 18 18 48" class="thin red-line" />
+              <circle cx="33" cy="33" r="14" class="fill-red" />
+            </g>
+          } @else if (cell.text) {
+            <text x="33.500" y="48" class="digit">{{ cell.text }}</text>
+          }
+        </g>
+      }
+    </svg:g>
+  }
+  @case ('sky-hop') {
+    <svg:g>
+      <g class="towers">
+        @for (x of [40, 240, 440]; track x) {
+          <g [attr.transform]="'translate(' + x + ' 0)'">
+            <path d="M0 6h70v66H0ZM0 196h70v88H0Z" class="fill-ink" />
+            <path
+              d="M16 22h12v14H16ZM42 22h12v14H42ZM16 48h12v14H16ZM42 212h12v14H42ZM16 212h12v14H16ZM42 240h12v14H42Z"
+              class="fill-accent"
+            />
+          </g>
+        }
+      </g>
+      <g class="glides">
+        <path d="M250 124 128 88l44 46Z" class="fill-paper outlined" />
+        <path d="M250 124 172 134l-8 46Z" class="fill-red outlined" />
+      </g>
+    </svg:g>
+  }
+}

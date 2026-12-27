@@ -4,3 +4,10 @@
 <main>
   <router-outlet />
 </main>
+
+<app-site-footer />
+<app-confetti />
+
+@defer (when navigation.finderNeeded()) {
+  <app-command-palette />
+}

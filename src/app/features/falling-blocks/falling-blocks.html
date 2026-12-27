@@ -1,0 +1,145 @@
+<app-game-page-header gameId="falling-blocks" />
+
+<section class="container play" style="--accent: var(--accent-blocks)">
+  <div class="play-board">
+    <div class="cabinet">
+      <div class="well stage">
+        <canvas
+          #canvas
+          role="img"
+          aria-label="The well. Move with the arrow keys, turn with up, drop with space, hold with C."
+        ></canvas>
+        @switch (status()) {
+          @case ('ready') {
+            <div class="stage-start">
+              <button type="button" class="btn btn-primary" (click)="start()">Start</button>
+            </div>
+          }
+          @case ('paused') {
+            <div class="stage-start">
+              <button type="button" class="btn btn-primary" (click)="togglePause()">
+                Carry on
+              </button>
+            </div>
+          }
+          @case ('over') {
+            <app-game-result
+              [heading]="score() + ' points'"
+              [detail]="resultDetail()"
+              (again)="start()"
+            />
+          }
+        }
+      </div>
+
+      <div class="shelf">
+        <div>
+          <h2>Next</h2>
+          @for (kind of upcoming(); track $index) {
+            <ng-container [ngTemplateOutlet]="preview" [ngTemplateOutletContext]="{ kind }" />
+          }
+        </div>
+        <div>
+          <h2>Hold</h2>
+          @if (held(); as kind) {
+            <ng-container [ngTemplateOutlet]="preview" [ngTemplateOutletContext]="{ kind }" />
+          } @else {
+            <p>Press C</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="pad">
+      <button type="button" class="btn btn-ghost" aria-label="Move left" (click)="shift(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button type="button" class="btn btn-ghost" aria-label="Turn" (click)="turn()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12a7 7 0 1 1-2.500-5.400M17 2.500v4.500h-4.500" />
+        </svg>
+      </button>
+      <button type="button" class="btn btn-ghost" aria-label="Move right" (click)="shift(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <button type="button" class="btn btn-ghost" aria-label="Drop" (click)="hardDrop()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l6 6 6-6M6 12l6 6 6-6" /></svg>
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="hold()">Hold</button>
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Score</dt>
+          <dd>{{ score() }}</dd>
+        </div>
+        <div>
+          <dt>Lines</dt>
+          <dd>{{ lines() }}</dd>
+        </div>
+        <div>
+          <dt>Level</dt>
+          <dd>{{ level() }}</dd>
+        </div>
+        <div>
+          <dt>Your best</dt>
+          <dd>{{ best() || '–' }}</dd>
+        </div>
+      </dl>
+      @if (status() === 'running' || status() === 'paused') {
+        <button type="button" class="btn btn-ghost" (click)="togglePause()">
+          {{ status() === 'paused' ? 'Carry on' : 'Pause' }}
+        </button>
+      }
+    </div>
+    <div class="panel">
+      <h2>Where should it go?</h2>
+      <p>
+        The AI tries every turn and column for this piece and the next one, looking for a low, flat
+        stack with no gaps. Games it helps with don’t count toward your best.
+      </p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [attr.aria-pressed]="showSpot()"
+          (click)="showSpot.set(!showSpot())"
+        >
+          {{ showSpot() ? 'Hide the best spot' : 'Show the best spot' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [attr.aria-pressed]="autopilot()"
+          (click)="toggleAutopilot()"
+        >
+          {{ autopilot() ? 'Take over' : 'Let it play' }}
+        </button>
+      </div>
+    </div>
+    <div class="panel keys">
+      <p>
+        <strong>← →</strong> move, <strong>↑</strong> turn, <strong>↓</strong> faster,
+        <strong>space</strong> drop, <strong>C</strong> hold, <strong>P</strong> pause.
+      </p>
+    </div>
+  </aside>
+</section>
+
+<ng-template #preview let-kind="kind">
+  <svg class="preview" viewBox="0 0 4 2" aria-hidden="true">
+    @for (square of shapeOf(kind); track $index) {
+      <rect
+        [attr.x]="square[1] + (kind === 'O' ? 1 : kind === 'I' ? 0 : 0.5) + 0.04"
+        [attr.y]="square[0] - (kind === 'I' ? 0.5 : 0) + 0.04"
+        width=".92"
+        height=".92"
+        rx=".16"
+        [attr.fill]="previewColour(kind)"
+      />
+    }
+  </svg>
+</ng-template>

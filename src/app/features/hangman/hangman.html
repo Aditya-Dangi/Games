@@ -1,53 +1,101 @@
-<app-game-page-header
-  title="Hangman"
-  subtitle="Take turns guessing letters against the same word — guess right and go again, miss and pass the turn."
-  accentVar="--accent-hangman"
-/>
+<app-game-page-header gameId="hangman" />
 
-<section class="container game">
-  <div class="turn-indicators">
-    <div class="turn-indicator" [class.active-turn]="store.currentPlayer() === 1">
-      <span class="dot p1"></span> Player 1 — {{ store.scores()[1] }}
+<section class="container play" style="--accent: var(--accent-hangman)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Who is playing"
+        [options]="modes"
+        [value]="store.mode()"
+        (picked)="store.setMode($event)"
+      />
+      @if (store.mode() === 'ai') {
+        <app-segmented
+          label="AI strength"
+          [options]="levels"
+          [value]="store.level()"
+          (picked)="store.setLevel($event)"
+        />
+      }
     </div>
-    <div class="turn-indicator" [class.active-turn]="store.currentPlayer() === 2">
-      <span class="dot p2"></span> Player 2 — {{ store.scores()[2] }}
-    </div>
-  </div>
 
-  <div class="stage">
-    <img
-      class="hangman-figure"
-      [src]="'images/hangman/hangman-' + store.wrongGuessCount() + '.svg'"
-      draggable="false"
-      alt="Hangman drawing, {{ store.wrongGuessCount() }} of {{ maxWrongGuesses }} wrong guesses"
+    <app-player-bar
+      unit="letters"
+      [mode]="store.mode()"
+      [scores]="store.scores()"
+      [active]="active()"
+      [thinking]="store.aiToMove()"
     />
+
+    <app-gallows class="gallows" [misses]="store.wrongGuessCount()" [outcome]="outcome()" />
+
+    <ul class="word" aria-label="Word to guess" aria-live="polite">
+      @for (letter of store.letters(); track $index) {
+        <li
+          [class.revealed]="letter.revealed"
+          [class.missed]="store.isDefeat() && !letter.revealed"
+          [style.--order]="$index"
+        >
+          @if (letter.revealed || store.isDefeat()) {
+            <span>{{ letter.char.toUpperCase() }}</span>
+          } @else {
+            <span class="visually-hidden">blank</span>
+          }
+        </li>
+      }
+    </ul>
+
+    <p class="hint">{{ store.hint() }}</p>
+
+    @if (store.isGameOver()) {
+      <div class="after" role="status">
+        <h2>{{ verdict() }}</h2>
+        <button type="button" class="btn btn-primary" (click)="store.newGame()">New word</button>
+      </div>
+    } @else {
+      <app-hangman-keyboard
+        [guessedLetters]="store.guessedLetters()"
+        [hits]="store.hits()"
+        [suggested]="store.advice()?.letter ?? null"
+        [disabled]="store.aiToMove()"
+        (letterSelected)="store.guessLetter($event)"
+      />
+    }
   </div>
 
-  <ul class="word" aria-label="Word to guess">
-    @for (letter of store.letters(); track $index) {
-      <li class="letter" [class.revealed]="letter.revealed">
-        {{ letter.revealed ? letter.char.toUpperCase() : '' }}
-      </li>
-    }
-  </ul>
-
-  <p class="hint">Hint: <b>{{ store.hint() }}</b></p>
-  <p class="wrong-guesses">
-    Incorrect guesses: <b>{{ store.wrongGuessCount() }} / {{ maxWrongGuesses }}</b>
-  </p>
-
-  <app-hangman-keyboard
-    [guessedLetters]="store.guessedLetters()"
-    [disabled]="store.isGameOver()"
-    (letterSelected)="store.guessLetter($event)"
-  />
+  <aside class="play-side">
+    <div class="panel" aria-live="polite">
+      @if (adviceText()) {
+        <h2>Try {{ store.advice()?.letter?.toUpperCase() }}</h2>
+        <p>{{ adviceText() }}</p>
+      } @else {
+        <h2>Which letter next?</h2>
+        <p>
+          The advisor strikes out every word that no longer fits the board, then finds the letter
+          most of the rest share.
+        </p>
+      }
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="store.isGameOver() || store.aiToMove()"
+        (click)="store.askAdvice()"
+      >
+        Suggest a letter
+      </button>
+    </div>
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Misses left</dt>
+          <dd>{{ missesLeft() }}</dd>
+        </div>
+        <div>
+          <dt>Letters</dt>
+          <dd>{{ store.letters().length }}</dd>
+        </div>
+      </dl>
+      <button type="button" class="btn btn-ghost" (click)="store.newGame()">Skip this word</button>
+    </div>
+  </aside>
 </section>
-
-@if (store.isGameOver()) {
-  <app-hangman-result-modal
-    [isVictory]="store.isVictory()"
-    [word]="store.currentWord()"
-    [resultText]="resultText()"
-    (playAgain)="store.newGame()"
-  />
-}

@@ -1,116 +1,124 @@
-.game {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: var(--space-8);
-}
-
-.toolbar {
-  width: 100%;
-  max-width: 480px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
-}
-
-.difficulty-group {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.chip {
-  text-transform: capitalize;
-}
-
-.stats {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.timer {
-  font-weight: 700;
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-
 .board-wrap {
   position: relative;
+  width: min(100%, 560px, max(400px, 100dvh - 390px));
+  border-radius: var(--radius-md);
 }
 
 .board {
   display: grid;
-  grid-template-columns: repeat(9, minmax(30px, 48px));
-  grid-template-rows: repeat(9, minmax(30px, 48px));
-  border: 2px solid var(--color-text-faint);
-  border-radius: var(--radius-md);
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   overflow: hidden;
-  box-shadow: var(--shadow-md);
-  transition: filter var(--duration-base) var(--ease-out);
-
-  &.complete {
-    filter: saturate(1.1);
-  }
+  border: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
-.complete-banner {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  background: rgba(6, 7, 11, 0.82);
-  border-radius: var(--radius-md);
-  backdrop-filter: blur(3px);
-
-  p {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    color: var(--color-text);
-  }
+app-sudoku-cell {
+  min-width: 0;
 }
 
 .numpad {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 560px);
+
+  button {
+    display: grid;
+    justify-items: center;
+    padding: var(--space-2) 0 6px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    font-size: clamp(1.25rem, 4vw, 1.6rem);
+    font-weight: 680;
+    line-height: 1.2;
+    transition:
+      transform 240ms var(--ease-spring),
+      background-color var(--duration-fast),
+      opacity 300ms;
+
+    &:not(:disabled):hover {
+      background: var(--accent);
+      color: var(--color-ink);
+      transform: translateY(-4px);
+    }
+
+    &:not(:disabled):active {
+      transform: scale(0.9);
+    }
+
+    &:disabled {
+      opacity: 0.25;
+    }
+  }
+
+  .left {
+    font-size: 0.8rem;
+    font-weight: 500;
+    opacity: 0.65;
+  }
+}
+
+.tools {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-6);
 
-  button {
-    width: 42px;
-    height: 42px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-weight: 700;
-    font-size: 1.05rem;
-    transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  .on {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--color-ink);
+  }
+}
 
-    &:hover {
-      background: color-mix(in srgb, var(--accent-sudoku) 20%, var(--color-surface));
+.coach {
+  transition: background-color 420ms var(--ease-out);
+
+  &.talking {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--color-ink);
+
+    p {
+      color: inherit;
     }
 
-    &:active {
-      transform: scale(0.9);
+    h2,
+    p {
+      animation: speak 420ms var(--ease-out) both;
     }
 
-    &.clear {
-      color: var(--color-danger);
+    p {
+      animation-delay: 90ms;
     }
   }
 }
 
-.instructions {
-  margin-top: var(--space-5);
-  color: var(--color-text-faint);
-  font-size: 0.85rem;
-  text-align: center;
-  max-width: 420px;
+.btn-dark {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+
+.btn-line {
+  border-color: rgba(11, 14, 13, 0.4);
+  background: none;
+}
+
+.keys {
+  font-size: 0.88rem !important;
+}
+
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+
+@keyframes speak {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
 }

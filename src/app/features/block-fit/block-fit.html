@@ -1,0 +1,135 @@
+<app-game-page-header gameId="block-fit" />
+
+<section class="container play" style="--accent: var(--accent-blockfit)">
+  <div class="play-board">
+    <div class="score" aria-live="polite">
+      <b>{{ store.score() }}</b>
+      @if (store.lastGain(); as gain) {
+        @for (item of [gain]; track item.id) {
+          <span>{{ item.text }} +{{ item.points }}</span>
+        }
+      }
+    </div>
+
+    <div class="board">
+      <div class="grid" #grid (pointerleave)="hovered.set(null)" [style.--ghost]="ghostColour()">
+        @for (cell of cells; track cell) {
+          <button
+            type="button"
+            [class.filled]="store.board()[cell]"
+            [class.ghost]="ghost().has(cell)"
+            [class.hint]="hintCells().has(cell)"
+            [style.--fill]="store.board()[cell]"
+            [disabled]="selected() === null"
+            [attr.aria-label]="
+              'Row ' +
+              ((cell - (cell % 8)) / 8 + 1) +
+              ', column ' +
+              ((cell % 8) + 1) +
+              (store.board()[cell] ? ', filled' : '')
+            "
+            (pointerenter)="hovered.set(cell)"
+            (focus)="hovered.set(cell)"
+            (click)="placeAt(cell)"
+          ></button>
+        }
+        @for (cell of store.cleared(); track cell.id) {
+          <i
+            [style.grid-area]="cell.row + 1 + ' / ' + (cell.col + 1)"
+            [style.--fill]="cell.colour"
+            [style.--order]="cell.row + cell.col"
+          ></i>
+        }
+      </div>
+      @if (store.over()) {
+        <app-game-result
+          heading="No room left"
+          [detail]="store.score() + ' points. ' + resultDetail()"
+          (again)="store.restart()"
+        />
+      }
+    </div>
+
+    <div class="tray">
+      @for (shape of store.tray(); track $index + '-' + store.deal()) {
+        <div class="slot">
+          @if (shape) {
+            <button
+              #piece
+              type="button"
+              class="piece"
+              [class.held]="drag()?.piece === $index && drag()?.moved"
+              [class.selected]="selected() === $index"
+              [class.hinted]="store.hint()?.piece === $index"
+              [class.stuck]="store.stuck()[$index]"
+              [style.--cols]="shape.cols"
+              [style.--rows]="shape.rows"
+              [style.--fill]="shape.colour"
+              [attr.aria-pressed]="selected() === $index"
+              [attr.aria-label]="'Piece ' + ($index + 1) + ', ' + shape.cells.length + ' squares'"
+              (pointerdown)="pickUp($event, $index, piece)"
+              (pointermove)="dragTo($event)"
+              (pointerup)="drop()"
+              (pointercancel)="drag.set(null)"
+              (click)="toggle($index)"
+            >
+              @for (square of shape.cells; track $index) {
+                <i [style.grid-area]="square[0] + 1 + ' / ' + (square[1] + 1)"></i>
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>Where would you put it?</h2>
+      <p>
+        The AI tries every shape in every spot, then the next shape after that, and looks for the
+        tidiest board at the end.
+      </p>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="store.over()"
+        (click)="store.showHint()"
+      >
+        Show the best spot
+      </button>
+    </div>
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Combo</dt>
+          <dd>{{ store.combo() }}</dd>
+        </div>
+        <div>
+          <dt>Your best</dt>
+          <dd>{{ store.best() || '–' }}</dd>
+        </div>
+      </dl>
+      <p>Clear lines on back-to-back turns to multiply the points.</p>
+      <button type="button" class="btn btn-ghost" (click)="store.restart()">Start over</button>
+    </div>
+  </aside>
+</section>
+
+@if (drag(); as held) {
+  @if (held.moved && store.tray()[held.piece]; as shape) {
+    <div
+      class="flying"
+      aria-hidden="true"
+      [style.transform]="'translate(' + held.x + 'px, ' + held.y + 'px)'"
+      [style.--cell]="held.cell + 'px'"
+      [style.--cols]="shape.cols"
+      [style.--rows]="shape.rows"
+      [style.--fill]="shape.colour"
+    >
+      @for (square of shape.cells; track $index) {
+        <i [style.grid-area]="square[0] + 1 + ' / ' + (square[1] + 1)"></i>
+      }
+    </div>
+  }
+}

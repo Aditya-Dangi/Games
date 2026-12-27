@@ -1,0 +1,35 @@
+.stage {
+  width: min(100%, 500px, max(280px, (100dvh - 240px) * 0.82));
+  cursor: pointer;
+  user-select: none;
+}
+
+.points,
+.tip {
+  position: absolute;
+  inset: 26px 0 auto;
+  color: var(--color-ink);
+  font-weight: 780;
+  text-align: center;
+  pointer-events: none;
+}
+
+.points {
+  font-size: 4rem;
+  font-stretch: 112%;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  animation: bump 320ms var(--ease-spring);
+}
+
+.tip {
+  top: 24%;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+}
+
+@keyframes bump {
+  from {
+    scale: 1.5;
+  }
+}

@@ -1,5 +1,3 @@
-export type PlayerId = 1 | 2;
-
 export const BOARD_SIZE = 100;
 export const BOARD_COLUMNS = 10;
 
@@ -38,49 +36,64 @@ export function cellPosition(cellNumber: number): CellGridPosition {
   return { row, col };
 }
 
-export function cellPercent(cellNumber: number): { left: number; top: number } {
+/** Where a square leads once a ladder or a snake has done its work. */
+export function destination(square: number): number {
+  return LADDERS[square] ?? SNAKES[square] ?? square;
+}
+
+/** In percent of the board, from its top left corner. */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export function cellCentre(cellNumber: number): Point {
   const { row, col } = cellPosition(cellNumber);
-  const left = ((col - 0.5) / BOARD_COLUMNS) * 100;
-  const top = ((row - 0.5) / BOARD_COLUMNS) * 100;
-  return { left, top };
+  return {
+    x: ((col - 0.5) / BOARD_COLUMNS) * 100,
+    y: ((row - 0.5) / BOARD_COLUMNS) * 100,
+  };
 }
 
-export const PLAYER_LABELS: Record<PlayerId, string> = {
-  1: 'Player 1',
-  2: 'Player 2',
-};
+const RUNG_GAP = 4;
+const SNAKE_WAVE_LENGTH = 24;
+const SNAKE_WAVE_HEIGHT = 2.7;
 
-export type MovePhase = 'idle' | 'step' | 'climb' | 'slide';
+export function rungCount(from: number, to: number): number {
+  const a = cellCentre(from);
+  const b = cellCentre(to);
+  return Math.round(Math.hypot(b.x - a.x, b.y - a.y) / RUNG_GAP);
+}
 
-// Timing for the step-by-step board animation. Kept as named constants so the
-// store (state machine) and component (CSS custom-property bindings) agree
-// on exactly how long each phase takes.
-export const DICE_ROLL_MS = 500;
+export function ladderPoint(from: number, to: number, progress: number): Point {
+  const a = cellCentre(from);
+  const b = cellCentre(to);
+  return { x: a.x + (b.x - a.x) * progress, y: a.y + (b.y - a.y) * progress };
+}
+
+/**
+ * A point along a snake, from its head (0) to its tail (1). The drawing and the
+ * sliding token both use it, so a token follows the body exactly.
+ */
+export function snakePoint(head: number, tail: number, progress: number): Point {
+  const a = cellCentre(head);
+  const b = cellCentre(tail);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy);
+  const waves = Math.max(1, Math.round(length / SNAKE_WAVE_LENGTH));
+  const sway = SNAKE_WAVE_HEIGHT * Math.sin(progress * waves * 2 * Math.PI);
+  return {
+    x: a.x + dx * progress - (dy / length) * sway,
+    y: a.y + dy * progress + (dx / length) * sway,
+  };
+}
+
+/** The dice tumbles for this long, which matches `app-dice`. */
+export const DICE_ROLL_MS = 850;
 export const STEP_DURATION_MS = 260;
-export const LANDING_PAUSE_MS = 200;
-export const CLIMB_DURATION_MS = 700;
-export const SLIDE_DURATION_MS = 550;
-export const BOUNCE_DURATION_MS = 260;
+export const LANDING_PAUSE_MS = 260;
+export const RUNG_DURATION_MS = 110;
+export const SLIDE_DURATION_MS = 1100;
 export const TURN_GAP_MS = 450;
-
-export function moveDurationMs(phase: MovePhase): number {
-  switch (phase) {
-    case 'climb':
-      return CLIMB_DURATION_MS;
-    case 'slide':
-      return SLIDE_DURATION_MS;
-    default:
-      return STEP_DURATION_MS;
-  }
-}
-
-export function moveEasing(phase: MovePhase): string {
-  switch (phase) {
-    case 'climb':
-      return 'var(--ease-climb)';
-    case 'slide':
-      return 'var(--ease-slide)';
-    default:
-      return 'var(--ease-out)';
-  }
-}
+export const AI_PAUSE_MS = 600;

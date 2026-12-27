@@ -1,0 +1,110 @@
+<app-game-page-header gameId="queens" />
+
+<section class="container play" style="--accent: var(--accent-queens)">
+  <div class="play-board">
+    <dl class="figures top">
+      <div>
+        <dt>Queens</dt>
+        <dd>{{ store.queens().length }} of {{ size }}</dd>
+      </div>
+      <div>
+        <dt>Time</dt>
+        <dd>{{ time() }}</dd>
+      </div>
+    </dl>
+
+    <div class="board">
+      <div class="grid">
+        @for (cell of cells(); track cell.index) {
+          <button
+            type="button"
+            [class.top]="cell.top"
+            [class.left]="cell.left"
+            [class.clash]="store.clashing().has(cell.index)"
+            [class.advised]="store.advice()?.cells?.includes(cell.index)"
+            [style.background-color]="cell.colour"
+            [style.--order]="(cell.index % size) + (cell.index - (cell.index % size)) / size"
+            [attr.aria-label]="cell.name + ', ' + (store.marks()[cell.index] ?? 'empty')"
+            (pointerdown)="dragFrom = cell.index"
+            (pointerenter)="onEnter($event, cell.index)"
+            (click)="store.cycle(cell.index)"
+            (contextmenu)="$event.preventDefault(); store.placeQueen(cell.index)"
+          >
+            @switch (store.marks()[cell.index]) {
+              @case ('queen') {
+                <svg viewBox="0 0 48 48" class="queen" aria-hidden="true">
+                  <path d="M9 34 5 15l10 8 9-14 9 14 10-8-4 19Z" />
+                  <path d="M10 38h28v4H10Z" />
+                </svg>
+              }
+              @case ('cross') {
+                <svg viewBox="0 0 48 48" class="cross" aria-hidden="true">
+                  <path d="m18 18 12 12M30 18 18 30" />
+                </svg>
+              }
+            }
+          </button>
+        }
+      </div>
+      @if (store.solved()) {
+        <app-game-result
+          heading="All eight placed"
+          [detail]="
+            'Solved in ' +
+            time() +
+            (store.hints()
+              ? ' with ' + store.hints() + (store.hints() === 1 ? ' hint.' : ' hints.')
+              : ' without a hint.')
+          "
+          action="New puzzle"
+          (again)="store.newPuzzle()"
+        />
+      }
+    </div>
+    <p class="how">
+      Tap once for a cross, twice for a queen. With a mouse, drag to cross out several.
+    </p>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>Ask the coach</h2>
+      <p aria-live="polite">
+        {{
+          store.advice()?.reason ??
+            'It reads the board as you’ve left it, finds the next step you can work out, and explains it.'
+        }}
+      </p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="store.solved()"
+          (click)="store.askCoach()"
+        >
+          {{ store.advice() ? 'Ask again' : 'Give me a hint' }}
+        </button>
+        @if (store.advice(); as advice) {
+          <button type="button" class="btn btn-primary" (click)="store.followAdvice()">
+            {{ advice.kind === 'mistake' ? 'Clear it' : 'Do it for me' }}
+          </button>
+        }
+      </div>
+    </div>
+    <div class="panel">
+      <p>Every puzzle is new, and has exactly one solution.</p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="!store.canUndo() || store.solved()"
+          (click)="store.undo()"
+        >
+          Undo
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="store.clear()">Clear</button>
+        <button type="button" class="btn btn-ghost" (click)="store.newPuzzle()">New puzzle</button>
+      </div>
+    </div>
+  </aside>
+</section>

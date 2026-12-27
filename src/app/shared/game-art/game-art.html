@@ -1,0 +1,170 @@
+<svg viewBox="0 0 380 290" aria-hidden="true">
+  @switch (id()) {
+    @case ('tic-tac-toe') {
+      <g transform="translate(75 30)" class="line">
+        <path d="M80 4v222M150 4v222M4 80h222M4 150h222" class="grid-line" />
+        <path d="M96 96l38 38M134 96l-38 38" pathLength="1" class="draw paper" style="--step: 0" />
+        <circle cx="39" cy="39" r="22" pathLength="1" class="draw" style="--step: 1" />
+        <path d="M171 21l38 38M209 21l-38 38" pathLength="1" class="draw paper" style="--step: 2" />
+        <circle cx="190" cy="190" r="22" pathLength="1" class="draw" style="--step: 3" />
+        <path d="M21 171l38 38M59 171l-38 38" pathLength="1" class="draw paper" style="--step: 4" />
+        <path d="M10 220L220 10" pathLength="1" class="draw strike" style="--step: 5" />
+      </g>
+    }
+    @case ('sudoku') {
+      <g transform="translate(84 40)">
+        @for (cell of sudokuDigits; track cell.digit) {
+          <g [attr.transform]="'translate(' + cell.x + ' ' + cell.y + ')'">
+            <rect width="66" height="66" rx="8" [class]="cell.late ? 'fill-paper' : 'fill-ink'" />
+            <text
+              x="33"
+              y="47"
+              [class]="cell.late ? 'digit late' : 'digit on-ink'"
+              [style.--step]="cell.order"
+            >
+              {{ cell.digit }}
+            </text>
+          </g>
+        }
+      </g>
+    }
+    @case ('hangman') {
+      <g class="line">
+        <path d="M46 268h118M84 268V28h118M84 74l46-46" />
+        <g class="swing">
+          <path d="M202 28v40" class="thin" />
+          <circle cx="202" cy="90" r="21" class="fill-paper" />
+          <path d="M202 112v62M202 128l-28 24M202 128l28 24M202 174l-20 34M202 174l20 34" />
+        </g>
+      </g>
+      <g transform="translate(248 222)">
+        <rect width="40" height="50" rx="6" class="fill-ink" />
+        <text x="20" y="36" class="digit small on-ink">H</text>
+        <g class="tile-flip">
+          <rect x="46" width="40" height="50" rx="6" class="fill-red" />
+          <text x="66" y="36" class="digit small">?</text>
+        </g>
+        <rect x="92" width="40" height="50" rx="6" class="fill-ink" />
+        <text x="112" y="36" class="digit small on-ink">N</text>
+      </g>
+    }
+    @case ('bubble-game') {
+      @for (bubble of bubbles; track bubble.digit) {
+        <g class="float" [class.pops]="bubble.digit === 7" [style.--step]="bubble.order">
+          <circle
+            [attr.cx]="bubble.x"
+            [attr.cy]="bubble.y"
+            [attr.r]="bubble.r"
+            [class]="bubble.digit === 7 ? 'fill-ink' : 'fill-paper'"
+          />
+          <path
+            [attr.d]="
+              'M' +
+              (bubble.x - bubble.r * 0.62) +
+              ' ' +
+              (bubble.y - bubble.r * 0.2) +
+              'a' +
+              bubble.r * 0.66 +
+              ' ' +
+              bubble.r * 0.66 +
+              ' 0 0 1 ' +
+              bubble.r * 0.42 +
+              ' ' +
+              -bubble.r * 0.42
+            "
+            class="shine"
+          />
+          <text
+            [attr.x]="bubble.x"
+            [attr.y]="bubble.y + bubble.r * 0.3"
+            [style.font-size.px]="bubble.r * 0.9"
+            [class]="bubble.digit === 7 ? 'digit on-ink' : 'digit'"
+          >
+            {{ bubble.digit }}
+          </text>
+        </g>
+      }
+    }
+    @case ('stone-paper-scissors') {
+      <g class="bob" style="--step: 0">
+        <path
+          d="M34 176c-10-34 8-70 44-78 38-8 66 18 66 52 0 32-22 48-56 48-28 0-48-4-54-22Z"
+          class="fill-ink"
+        />
+        <path d="M58 138c6-12 16-18 28-18" class="thin paper-line" />
+      </g>
+      <g class="bob" style="--step: 1">
+        <path d="M150 54h64l28 28v98h-92Z" class="fill-paper" />
+        <path d="M214 54v28h28Z" class="fill-ink" />
+        <path d="M168 108h54M168 128h54M168 148h34" class="thin" />
+      </g>
+      <g class="bob" style="--step: 2">
+        <g class="blade left">
+          <path d="M300 156L340 62l8 6-34 98Z" class="fill-paper" />
+          <circle cx="294" cy="186" r="21" class="ring" />
+        </g>
+        <g class="blade right">
+          <path d="M320 156L280 62l-8 6 34 98Z" class="fill-paper" />
+          <circle cx="326" cy="186" r="21" class="ring" />
+        </g>
+        <circle cx="310" cy="154" r="6" class="fill-ink" />
+      </g>
+    }
+    @case ('memory-matcher') {
+      @for (x of [52, 148, 244]; track x) {
+        <g [attr.transform]="'translate(' + x + ' 22)'">
+          <g [class.turn-away]="x !== 148" [style.--step]="x === 52 ? 0 : 1">
+            <rect width="84" height="114" rx="12" class="fill-ink" />
+            <path d="M42 40l17 17-17 17-17-17Z" class="fill-accent" />
+          </g>
+          @if (x !== 148) {
+            <g class="turn-in" [style.--step]="x === 52 ? 0 : 1">
+              <rect width="84" height="114" rx="12" class="fill-paper" />
+              <path d="M47 24 26 60h15l-3 32 24-41H46Z" class="fill-red" />
+            </g>
+          }
+        </g>
+      }
+      @for (x of [52, 148, 244]; track x) {
+        <g [attr.transform]="'translate(' + x + ' 152)'">
+          <rect width="84" height="114" rx="12" [class]="x === 148 ? 'fill-paper' : 'fill-ink'" />
+          @if (x === 148) {
+            <circle cx="42" cy="57" r="17" class="ring" />
+          } @else {
+            <path d="M42 40l17 17-17 17-17-17Z" class="fill-accent" />
+          }
+        </g>
+      }
+    }
+    @case ('snake-ladder') {
+      <g transform="translate(40 66)">
+        @for (cell of boardCells; track $index) {
+          <rect
+            [attr.x]="cell.x"
+            [attr.y]="cell.y"
+            width="60"
+            height="60"
+            [class]="cell.dark ? 'fill-shade' : 'fill-tint'"
+          />
+        }
+        <path
+          d="M66 166 116 16M92 174 142 24M73 145l26 8M82 118l26 8M91 91l26 8M100 64l26 8M109 37l26 8"
+          class="line paper-line"
+        />
+      </g>
+      <g class="slither">
+        <path d="M300 34c-50 14 24 52-22 74s26 48-20 74-6 40-34 52" class="snake" />
+        <circle cx="302" cy="34" r="15" class="fill-ink" />
+        <circle cx="307" cy="30" r="3.6" class="fill-paper" />
+        <path d="M315 40l14 5M315 40l11 12" class="tongue" />
+      </g>
+      <g class="hopper">
+        <circle cx="70" cy="214" r="17" class="fill-red" />
+        <circle cx="65" cy="208" r="5" class="gleam" />
+      </g>
+    }
+    @default {
+      <svg:g appGameScene [id]="id()" />
+    }
+  }
+</svg>

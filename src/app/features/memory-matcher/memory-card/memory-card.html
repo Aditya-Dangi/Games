@@ -1,12 +1,32 @@
 <button
   type="button"
   class="card"
-  [class.flipped]="card().flipped || card().matched"
+  [class.flipped]="faceUp()"
   [class.matched]="card().matched"
   [disabled]="card().matched"
+  [attr.aria-label]="label()"
   (click)="cardClick.emit()"
-  [attr.aria-label]="card().flipped || card().matched ? card().symbol : 'Hidden card'"
 >
-  <span class="face front">?</span>
-  <span class="face back">{{ card().symbol }}</span>
+  <span class="inner">
+    <span class="face front">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4l8 8-8 8-8-8Z" />
+      </svg>
+      @if (remembered()) {
+        <span class="known"></span>
+      }
+    </span>
+    <span class="face back">
+      <!-- Drawn only while it is showing, so a hidden card gives nothing away. -->
+      @if (faceUp()) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            [attr.d]="card().symbol.path"
+            [attr.fill]="card().symbol.colour"
+            fill-rule="evenodd"
+          />
+        </svg>
+      }
+    </span>
+  </span>
 </button>

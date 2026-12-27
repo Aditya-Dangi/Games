@@ -1,0 +1,31 @@
+@for (side of sides(); track $index) {
+  <div
+    class="player"
+    [class.active]="isActive(side)"
+    [style.--player]="'var(--p' + ($index + 1) + ')'"
+  >
+    <span class="who">
+      @for (seat of side; track seat) {
+        <span class="person" [class.resting]="isResting(side, seat)">
+          <span class="mark" [attr.data-seat]="seat" aria-hidden="true"></span>
+          @if (mode() === 'ai') {
+            <span class="name">{{ names()[seat] }}</span>
+          } @else {
+            <app-player-name [seat]="seat" />
+          }
+        </span>
+      }
+      <span class="status" aria-live="polite">
+        {{ status(side) }}
+        @if (thinking() && isActive(side)) {
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        }
+      </span>
+    </span>
+    @for (score of [scores()[$index]]; track score) {
+      <span class="score"
+        >{{ score }}<span class="visually-hidden"> {{ unit() }}</span></span
+      >
+    }
+  </div>
+}

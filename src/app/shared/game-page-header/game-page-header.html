@@ -1,12 +1,21 @@
-<div class="page-header" [style.--accent]="'var(' + accentVar() + ')'">
-  <a routerLink="/" class="back-link">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M13 8H3M7 4l-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-    All games
-  </a>
-  <h1>{{ title() }}</h1>
-  @if (subtitle()) {
-    <p class="subtitle">{{ subtitle() }}</p>
-  }
-</div>
+<header class="band" [style.--accent]="'var(' + game().accentVar + ')'">
+  <div class="container inner">
+    <div class="copy">
+      <a routerLink="/" class="back" (click)="rememberPoster()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M13 8H3M7 4 3 8l4 4"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        All games
+      </a>
+      <h1>{{ game().title }}</h1>
+      <p>{{ game().rules }}</p>
+    </div>
+    <app-game-art class="art" [id]="game().id" />
+  </div>
+</header>

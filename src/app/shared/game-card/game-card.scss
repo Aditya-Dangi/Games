@@ -1,122 +1,103 @@
-.card {
-  --accent: var(--color-primary);
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
-
-  &:hover,
-  &:focus-visible {
-    transform: translateY(-6px);
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--color-border));
-    box-shadow: var(--shadow-lg);
-  }
-
-  &:hover .cover-icon,
-  &:focus-visible .cover-icon {
-    transform: scale(1.08) rotate(-2deg);
-  }
+:host {
+  display: block;
+  perspective: 1100px;
 }
 
-.cover {
+.poster {
   position: relative;
-  aspect-ratio: 16 / 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%),
-    var(--color-surface-alt);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.cover-icon {
-  width: 88px;
-  height: 88px;
-  color: var(--accent);
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
-.category-badge {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-}
-
-.body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  height: 100%;
+  min-height: 400px;
   padding: var(--space-5);
-  flex: 1;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: var(--color-ink);
+  transform: rotateX(calc(var(--tilt-y, 0) * -4deg)) rotateY(calc(var(--tilt-x, 0) * 5deg));
+  transition: transform 260ms var(--ease-out);
+
+  &:focus-visible {
+    outline-offset: 5px;
+  }
 }
 
-.title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+.art-space {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  padding: var(--space-3) 0 var(--space-5);
+}
+
+/* The picture moves further than the card, which gives it depth. */
+.art {
+  width: min(100%, 380px);
+  translate: calc(var(--tilt-x, 0) * 14px) calc(var(--tilt-y, 0) * 10px);
+  transition:
+    translate 260ms var(--ease-out),
+    scale 520ms var(--ease-spring);
+
+  .poster:hover & {
+    scale: 1.05;
+  }
 }
 
 h3 {
-  font-size: 1.2rem;
-  color: var(--color-text);
+  font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.6rem);
+  font-weight: 720;
+  letter-spacing: -0.045em;
 }
 
 .tagline {
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 0.85rem;
+  max-width: 34ch;
+  margin-top: var(--space-1);
+  font-weight: 500;
 }
 
-.description {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  line-height: 1.55;
-  flex: 1;
-}
-
-.meta-row {
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
   margin-top: var(--space-3);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.meta-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.play-time,
-.players {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-text-faint);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--accent);
-  font-weight: 600;
+  padding-right: 56px;
   font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.history {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.go {
+  position: absolute;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  transition: scale 420ms var(--ease-spring);
 
   svg {
-    transition: transform var(--duration-fast) var(--ease-out);
+    transition: translate 420ms var(--ease-spring);
+  }
+
+  .poster:hover & {
+    scale: 1.14;
+  }
+
+  .poster:hover & svg {
+    translate: 2px -2px;
   }
 }
 
-.card:hover .cta svg,
-.card:focus-visible .cta svg {
-  transform: translateX(4px);
+@media (max-width: 560px) {
+  .poster {
+    min-height: 340px;
+  }
 }

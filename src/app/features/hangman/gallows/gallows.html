@@ -1,0 +1,40 @@
+<svg
+  viewBox="0 0 320 300"
+  role="img"
+  [attr.aria-label]="misses() + ' of 6 parts drawn'"
+  [class]="outcome()"
+>
+  <path d="M30 282h260" class="ground" />
+  <path d="M74 282V24h126M74 78l54-54" class="frame" />
+  @if (outcome() === 'saved') {
+    <path d="M200 24v26" class="rope" />
+    <g class="man free">
+      <circle cx="200" cy="160" r="20" />
+      <path d="M200 180v54M200 196l-32-24M200 196l32-24M200 234l-22 46M200 234l22 46" />
+    </g>
+  } @else {
+    <g class="hanging">
+      <path d="M200 24v40" class="rope" />
+      <g class="man">
+        @if (misses() > 0) {
+          <circle cx="200" cy="84" r="20" pathLength="1" class="part" />
+        }
+        @if (misses() > 1) {
+          <path d="M200 104v66" pathLength="1" class="part" />
+        }
+        @if (misses() > 2) {
+          <path d="M200 120l-30 30" pathLength="1" class="part" />
+        }
+        @if (misses() > 3) {
+          <path d="M200 120l30 30" pathLength="1" class="part" />
+        }
+        @if (misses() > 4) {
+          <path d="M200 170l-24 46" pathLength="1" class="part" />
+        }
+        @if (misses() > 5) {
+          <path d="M200 170l24 46" pathLength="1" class="part" />
+        }
+      </g>
+    </g>
+  }
+</svg>

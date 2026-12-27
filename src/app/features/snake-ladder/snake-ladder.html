@@ -1,92 +1,129 @@
-<app-game-page-header
-  title="Snake & Ladder"
-  subtitle="Roll the dice, climb the ladders, dodge the snakes — first to 100 wins."
-  accentVar="--accent-snake"
-/>
+<app-game-page-header gameId="snake-ladder" />
 
-<section class="container game">
-  <div class="layout">
-    <div class="board-panel">
-      <div class="board">
+<section class="container play" style="--accent: var(--accent-snake)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Who is playing"
+        [options]="modes"
+        [value]="store.mode()"
+        (picked)="store.setMode($event)"
+      />
+    </div>
+
+    <app-player-bar
+      unit="square"
+      [mode]="store.mode()"
+      [scores]="store.scores()"
+      [active]="active()"
+    />
+
+    <div class="board-wrap">
+      <div class="board" [class.crowded]="store.positions().length > 2">
         @for (cell of cells; track cell.number) {
           <div
             class="cell"
+            [class.dark]="cell.dark"
             [style.grid-row]="cell.row"
             [style.grid-column]="cell.col"
-            [class.ladder]="cell.isLadderStart"
-            [class.snake]="cell.isSnakeHead"
           >
             {{ cell.number }}
           </div>
         }
 
-        <svg class="connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          @for (line of connectors; track $index) {
-            <line
-              [attr.x1]="line.from.left"
-              [attr.y1]="line.from.top"
-              [attr.x2]="line.to.left"
-              [attr.y2]="line.to.top"
-              [class]="line.type"
-            />
+        <svg class="drawing" viewBox="0 0 100 100" aria-hidden="true">
+          @for (ladder of ladders; track ladder.from) {
+            <path [attr.d]="ladder.rungs" class="rungs" />
+            <path [attr.d]="ladder.rails" class="rails" />
+          }
+          @for (snake of snakes; track snake.head) {
+            <g [style.--snake]="snake.colour" [style.--delay]="$index * -1300 + 'ms'">
+              <path [attr.d]="snake.body" class="body" />
+              <path [attr.d]="snake.spine" class="scales" />
+              <g
+                [attr.transform]="
+                  'translate(' + snake.x + ' ' + snake.y + ') rotate(' + snake.angle + ')'
+                "
+              >
+                <path d="M2 0h1.8l.9-.7M3.8 0l.9.7" class="tongue" />
+                <ellipse rx="2.5" ry="1.95" class="body" />
+                <circle cx=".9" cy="-.95" r=".55" class="eye" />
+                <circle cx=".9" cy=".95" r=".55" class="eye" />
+                <circle cx="1.1" cy="-.95" r=".25" />
+                <circle cx="1.1" cy=".95" r=".25" />
+              </g>
+            </g>
           }
         </svg>
 
-        <div
-          class="token player-1"
-          [class.climbing]="isClimbing(1)"
-          [class.sliding]="isSliding(1)"
-          [class.bounce]="isBouncing(1)"
-          [style.left]="tokenPosition(1).left"
-          [style.top]="tokenPosition(1).top"
-          [style.--move-duration]="tokenDuration(1)"
-          [style.--move-ease]="tokenEasing(1)"
-          aria-hidden="true"
-        ></div>
-        <div
-          class="token player-2"
-          [class.climbing]="isClimbing(2)"
-          [class.sliding]="isSliding(2)"
-          [class.bounce]="isBouncing(2)"
-          [style.left]="tokenPosition(2).left"
-          [style.top]="tokenPosition(2).top"
-          [style.--move-duration]="tokenDuration(2)"
-          [style.--move-ease]="tokenEasing(2)"
-          aria-hidden="true"
-        ></div>
+        @for (square of store.positions(); track $index; let player = $index) {
+          <div
+            class="token"
+            [attr.data-seat]="player"
+            [class.gliding]="store.glide()?.seat === player"
+            [class.active]="active() === player"
+            [style.--player]="colour(player)"
+            [style.left.%]="tokenPoint(player).x"
+            [style.top.%]="tokenPoint(player).y"
+            aria-hidden="true"
+          >
+            <span [class]="hopClass(player)" [attr.data-seat]="player"></span>
+          </div>
+        }
       </div>
+      @if (verdict()) {
+        <app-game-result [heading]="verdict()" (again)="store.restart()" />
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel roll">
+      <app-dice [value]="store.dice().value" [rolls]="store.dice().rolls" />
+      <p class="message" aria-live="polite">{{ store.message() }}</p>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [class.waiting]="!store.canRoll()"
+        [attr.aria-disabled]="!store.canRoll()"
+        (click)="store.roll()"
+      >
+        {{ rollLabel() }}
+      </button>
     </div>
 
-    <aside class="side-panel">
-      <div class="turn-indicator" [class.active-turn]="store.currentPlayer() === 1">
-        <span class="dot player-1"></span> {{ playerLabels[1] }}: square {{ store.positions()[1] }}
+    <div class="panel">
+      <h2>Chance of winning</h2>
+      <div class="odds" role="img" [attr.aria-label]="oddsLabel()">
+        @for (side of odds(); track $index) {
+          <span
+            [style.flex-grow]="side.percent"
+            [style.--player]="'var(--p' + ($index + 1) + ')'"
+          ></span>
+        }
       </div>
-      <div class="turn-indicator" [class.active-turn]="store.currentPlayer() === 2">
-        <span class="dot player-2"></span> {{ playerLabels[2] }}: square {{ store.positions()[2] }}
-      </div>
-
-      <div class="dice" [class.rolling]="store.rolling()">
-        <div class="pip-grid">
-          @for (slot of pipSlots; track slot) {
-            <span class="pip" [class.on]="activePips(store.diceValue()).includes(slot)"></span>
-          }
-        </div>
-      </div>
-
-      <button type="button" class="btn btn-primary roll-btn" [disabled]="!store.canRoll()" (click)="store.roll()">
-        {{ rollButtonLabel() }}
-      </button>
-
-      <p class="message">{{ store.message() }}</p>
-
-      @if (store.status() === 'finished') {
-        <div class="result-banner">
-          <p>🏆 {{ playerLabels[store.winner()!] }} wins!</p>
-          <button type="button" class="btn btn-ghost" (click)="store.restart()">Play Again</button>
-        </div>
-      } @else {
-        <button type="button" class="btn btn-ghost restart-btn" (click)="store.restart()">Restart</button>
+      <p class="odds-figures" aria-hidden="true">
+        @for (side of odds(); track $index) {
+          <span [style.--player]="'var(--p' + ($index + 1) + ')'"
+            >{{ side.name }} {{ side.percent }}%</span
+          >
+        }
+      </p>
+      <p>Worked out exactly from every way the dice could fall from here.</p>
+      @if (store.mode() === 'teams') {
+        <p>A team wins as soon as either partner reaches 100.</p>
       }
-    </aside>
-  </div>
+      @if (outlook().length && store.phase() !== 'finished') {
+        <ul class="outlook">
+          @for (item of outlook(); track item.roll) {
+            <li [class.good]="item.good">
+              <b>{{ item.roll }}</b> {{ item.text }}
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <button type="button" class="btn btn-ghost" (click)="store.restart()">Start over</button>
+  </aside>
 </section>

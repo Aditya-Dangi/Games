@@ -1,48 +1,68 @@
+:host {
+  display: block;
+  width: min(100%, 620px);
+}
+
 .keyboard {
+  display: grid;
+  gap: 9px;
+}
+
+.row {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
   justify-content: center;
+  gap: clamp(3px, 0.8vw, 7px);
 }
 
 button {
-  width: 46px;
-  height: 46px;
+  flex: 0 1 54px;
+  min-width: 0;
+  height: 52px;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: var(--color-primary);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1rem;
+  background: var(--color-surface-alt);
+  box-shadow: 0 4px 0 var(--tile-edge);
+  font-size: 1.1rem;
+  font-weight: 650;
   text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    background-color 200ms;
 
-  &:hover:not(:disabled) {
-    background: var(--color-primary-strong);
+  &:not(:disabled):hover {
+    background: var(--accent);
+    color: var(--color-ink);
   }
 
-  &:active:not(:disabled) {
-    transform: scale(0.92);
-  }
-
-  &.guessed {
-    background: var(--color-surface-alt);
-    color: var(--color-text-faint);
-    border-color: var(--color-border);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
+  &:not(:disabled):active,
+  &.hit,
+  &.miss {
+    transform: translateY(4px);
+    box-shadow: none;
   }
 }
 
-@media (max-width: 480px) {
-  button {
-    width: 38px;
-    height: 38px;
-    font-size: 0.9rem;
+.hit {
+  background: var(--color-success);
+  color: var(--color-ink);
+}
+
+.miss {
+  background: transparent;
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+}
+
+.suggested {
+  background: var(--accent);
+  color: var(--color-ink);
+  animation: nudge 900ms infinite var(--ease-in-out);
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(-7px);
   }
 }

@@ -1,0 +1,65 @@
+<button
+  #trigger
+  type="button"
+  class="trigger"
+  aria-haspopup="menu"
+  aria-label="Change theme"
+  title="Change theme"
+  [attr.aria-expanded]="open()"
+  (click)="open.set(!open())"
+>
+  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+    <path
+      d="M10 2a8 8 0 1 0 0 16c1.400 0 2-.9 2-1.800 0-1.200-1-1.500-1-2.500 0-.8.7-1.400 1.600-1.400h1.700A3.700 3.700 0 0 0 18 8.600C18 4.700 14.400 2 10 2Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.700"
+    />
+    <g fill="currentColor">
+      <circle cx="6" cy="10.500" r="1.200" />
+      <circle cx="7.200" cy="6.800" r="1.200" />
+      <circle cx="10.800" cy="5.400" r="1.200" />
+      <circle cx="14.200" cy="7.400" r="1.200" />
+    </g>
+  </svg>
+</button>
+
+@if (open()) {
+  <div class="menu" role="menu" aria-label="Colour theme">
+    @for (option of themes; track option.value) {
+      <button
+        #item
+        type="button"
+        role="menuitemradio"
+        [attr.aria-checked]="theme.choice() === option.value"
+        [style.--order]="$index"
+        (click)="choose(option.value)"
+      >
+        <span class="swatch" [style.background]="option.swatch[0]">
+          <i [style.background]="option.swatch[1]"></i>
+          <i [style.background]="option.swatch[2]"></i>
+        </span>
+        {{ option.label }}
+        <ng-container [ngTemplateOutlet]="tick" />
+      </button>
+    }
+    <button
+      #item
+      type="button"
+      role="menuitemradio"
+      [attr.aria-checked]="theme.choice() === 'system'"
+      [style.--order]="themes.length"
+      (click)="choose('system')"
+    >
+      <span class="swatch system"></span>
+      System
+      <ng-container [ngTemplateOutlet]="tick" />
+    </button>
+  </div>
+}
+
+<ng-template #tick>
+  <svg class="tick" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="m3 8.500 3.300 3.300L13 5" />
+  </svg>
+</ng-template>

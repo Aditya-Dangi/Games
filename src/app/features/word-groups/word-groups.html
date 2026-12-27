@@ -1,0 +1,78 @@
+<app-game-page-header gameId="word-groups" />
+
+<section class="container play" style="--accent: var(--accent-groups)">
+  <div class="play-board">
+    <div class="board">
+      @for (group of store.found(); track group.title) {
+        <div
+          class="group"
+          [attr.data-level]="group.level"
+          [style.--order]="store.status() === 'lost' ? $index : 0"
+        >
+          <h2>{{ group.title }}</h2>
+          <p>{{ group.words.join(', ') }}</p>
+        </div>
+      }
+      @for (miss of [store.misses()]; track miss) {
+        <div class="words" [class.shake]="miss > 0">
+          @for (word of store.words(); track word) {
+            <button
+              type="button"
+              [class.picked]="store.picked().includes(word)"
+              [class.long]="word.length > 7"
+              [attr.aria-pressed]="store.picked().includes(word)"
+              (click)="store.toggle(word)"
+            >
+              {{ word }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <p class="message" aria-live="polite">{{ store.message() }}</p>
+
+    @if (store.status() === 'playing') {
+      <div class="play-toolbar">
+        <button type="button" class="btn btn-ghost" (click)="store.mix()">Shuffle</button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="!store.picked().length"
+          (click)="store.clearPicked()"
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!store.canSubmit()"
+          (click)="store.submit()"
+        >
+          Check these four
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="btn btn-primary" (click)="store.next()">Next puzzle</button>
+    }
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>Wrong guesses left</h2>
+      <div class="lives" role="img" [attr.aria-label]="store.lives() + ' left'">
+        @for (life of lives; track life) {
+          <i [class.gone]="life >= store.lives()"></i>
+        }
+      </div>
+      <p>Some words fit two groups, but only one arrangement uses all sixteen.</p>
+    </div>
+    <div class="panel">
+      <p>
+        The groups go from plain to sneaky. The last one is often about the word itself, not what it
+        means.
+      </p>
+      <button type="button" class="btn btn-ghost" (click)="store.next()">Skip this puzzle</button>
+    </div>
+  </aside>
+</section>

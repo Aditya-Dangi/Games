@@ -1,0 +1,180 @@
+:host {
+  --tile: clamp(84px, 9.4vw, 138px);
+  --gap: calc(var(--tile) * 0.09);
+  --height: calc(var(--tile) * 0.3);
+  display: grid;
+  justify-items: center;
+}
+
+.scene {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(var(--tile) * 3.9);
+  perspective: 1500px;
+}
+
+.plane {
+  position: relative;
+  display: grid;
+  grid-template: repeat(3, var(--tile)) / repeat(3, var(--tile));
+  gap: var(--gap);
+  transform: rotateX(calc(54deg - var(--tilt-y, 0) * 7deg))
+    rotateZ(calc(-42deg + var(--tilt-x, 0) * 11deg));
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease-out);
+}
+
+/* The ground the tiles stand on, with their shared shadow. */
+.slab {
+  position: absolute;
+  inset: calc(var(--gap) * -1.6);
+  border-radius: calc(var(--tile) * 0.14);
+  background: var(--cube-ground);
+  box-shadow: calc(var(--tile) * -0.5) calc(var(--tile) * 0.42) calc(var(--tile) * 0.5)
+    var(--cube-shadow);
+}
+
+.tile {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 320ms var(--ease-spring);
+  animation: rise 900ms calc(var(--order) * 65ms) var(--ease-out) backwards;
+
+  &:hover {
+    transform: translateZ(calc(var(--tile) * 0.09));
+  }
+
+  &:active {
+    transform: translateZ(calc(var(--tile) * -0.14));
+  }
+}
+
+.top {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: var(--cube);
+  transform: translateZ(var(--height));
+  transition: background-color 300ms;
+
+  .tile:hover & {
+    background: color-mix(in srgb, var(--cube) 80%, var(--color-primary));
+  }
+
+  .winning & {
+    background: var(--color-amber);
+  }
+
+  &:focus-visible {
+    outline: 5px solid var(--color-primary);
+    outline-offset: -8px;
+  }
+}
+
+.wall {
+  position: absolute;
+  pointer-events: none;
+}
+
+.south {
+  inset: auto 0 0;
+  height: var(--height);
+  background: color-mix(in srgb, var(--cube) 72%, var(--color-ink));
+  transform: rotateX(-90deg);
+  transform-origin: 50% 100%;
+
+  .winning & {
+    background: color-mix(in srgb, var(--color-amber) 76%, var(--color-ink));
+  }
+}
+
+.west {
+  inset: 0 auto 0 0;
+  width: var(--height);
+  background: color-mix(in srgb, var(--cube) 52%, var(--color-ink));
+  transform: rotateY(-90deg);
+  transform-origin: 0 50%;
+
+  .winning & {
+    background: color-mix(in srgb, var(--color-amber) 56%, var(--color-ink));
+  }
+}
+
+.piece {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  animation: drop 620ms cubic-bezier(0.5, 0, 0.75, 0) backwards;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: color-mix(in srgb, var(--p1) 70%, var(--color-ink));
+    stroke-width: 17;
+    stroke-linecap: round;
+    transform: translateZ(calc(var(--height) + var(--tile) * 0.022 * (var(--slice) + 0.2)));
+  }
+
+  .lid {
+    stroke: var(--p1);
+  }
+
+  &.o svg {
+    stroke: color-mix(in srgb, var(--p2) 66%, var(--color-ink));
+  }
+
+  &.o .lid {
+    stroke: var(--p2);
+  }
+
+  .winning & {
+    animation:
+      drop 620ms cubic-bezier(0.5, 0, 0.75, 0) backwards,
+      cheer 520ms calc(620ms + var(--order) * 60ms) 3 var(--ease-in-out);
+  }
+}
+
+p {
+  position: relative;
+  min-height: 1.6em;
+  color: var(--color-text-muted);
+  font-weight: 550;
+}
+
+@keyframes rise {
+  from {
+    transform: translateZ(calc(var(--tile) * -2.4));
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: translateZ(calc(var(--tile) * 2.2));
+  }
+  66% {
+    transform: none;
+    animation-timing-function: var(--ease-out);
+  }
+  82% {
+    transform: translateZ(calc(var(--tile) * 0.16));
+    animation-timing-function: ease-in;
+  }
+}
+
+@keyframes cheer {
+  50% {
+    transform: translateZ(calc(var(--tile) * 0.34));
+  }
+}
+
+@media (max-width: 960px) {
+  :host {
+    --tile: clamp(72px, 19vw, 118px);
+  }
+}

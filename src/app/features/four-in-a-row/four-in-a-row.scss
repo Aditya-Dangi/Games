@@ -1,0 +1,145 @@
+.board {
+  position: relative;
+  width: min(100%, 560px, max(300px, (100dvh - 450px) * 1.166));
+  aspect-ratio: 7 / 6;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+
+.disc {
+  position: absolute;
+  top: calc(var(--row) * 100% / 6);
+  left: calc(var(--col) * 100% / 7);
+  width: calc(100% / 7);
+  aspect-ratio: 1;
+  animation: fall calc(200ms + var(--row) * 70ms) both;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 7%;
+    border-radius: 50%;
+    background: var(--p1);
+    box-shadow: inset 0 0 0 7px rgba(0, 0, 0, 0.13);
+  }
+
+  /* The second player's discs carry a square as well as another colour. */
+  &.second::before {
+    background:
+      linear-gradient(rgba(11, 14, 13, 0.3), rgba(11, 14, 13, 0.3)) center / 26% 26% no-repeat,
+      var(--p2);
+  }
+
+  &.ghost {
+    opacity: 0.32;
+    animation: none;
+  }
+
+  &.winning::before {
+    animation: shine 520ms infinite alternate ease-in-out;
+  }
+}
+
+.over .disc:not(.winning) {
+  opacity: 0.35;
+  transition: opacity 400ms 300ms;
+}
+
+/* The board is one sheet with a hole in front of every cell. */
+.frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(6, 1fr) / repeat(7, 1fr);
+  pointer-events: none;
+
+  i {
+    margin: -0.5px;
+    background: radial-gradient(
+      circle,
+      transparent 57%,
+      color-mix(in srgb, var(--accent) 48%, var(--color-ink)) 58.5% 64%,
+      color-mix(in srgb, var(--accent) 74%, var(--color-ink)) 65%
+    );
+  }
+}
+
+.columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+
+    &:not(:disabled):hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+
+    &.hint {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 0 0 4px var(--color-text);
+    }
+  }
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 56px;
+
+  h2 {
+    font-size: 2rem;
+    animation: verdict 520ms var(--ease-spring);
+  }
+}
+
+/* Speeds up on the way down, then bounces twice. */
+@keyframes fall {
+  from {
+    transform: translateY(calc((var(--row) + 1) * -100%));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  62% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  76% {
+    transform: translateY(calc((var(--row) + 1) * -7%));
+    animation-timing-function: ease-in;
+  }
+  90% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  95% {
+    transform: translateY(calc((var(--row) + 1) * -1.5%));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes shine {
+  to {
+    box-shadow: inset 0 0 0 9px #fff;
+  }
+}
+
+@keyframes verdict {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}

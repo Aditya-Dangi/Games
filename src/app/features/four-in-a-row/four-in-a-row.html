@@ -1,0 +1,103 @@
+<app-game-page-header gameId="four-in-a-row" />
+
+<section class="container play" style="--accent: var(--accent-four)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Who is playing"
+        [options]="modes"
+        [value]="store.mode()"
+        (picked)="store.setMode($event)"
+      />
+      @if (store.mode() === 'ai') {
+        <app-segmented
+          label="AI strength"
+          [options]="levels"
+          [value]="store.level()"
+          (picked)="store.setLevel($event)"
+        />
+      }
+    </div>
+
+    <app-player-bar
+      unit="wins"
+      [mode]="store.mode()"
+      [scores]="[store.wins()[1], store.wins()[2]]"
+      [active]="active()"
+      [thinking]="store.aiToMove()"
+    />
+
+    <div class="board" [class.over]="store.winner()" (pointerleave)="aimed.set(null)">
+      @for (cell of cells; track cell.index) {
+        @if (store.board()[cell.index]; as disc) {
+          <span
+            class="disc"
+            [class.second]="disc === 2"
+            [class.winning]="store.winLine()?.includes(cell.index)"
+            [style.--row]="cell.row"
+            [style.--col]="cell.col"
+          ></span>
+        } @else if (landing() === cell.index) {
+          <span
+            class="disc ghost"
+            [class.second]="store.turn() === 2"
+            [style.--row]="cell.row"
+            [style.--col]="cell.col"
+          ></span>
+        }
+      }
+      <div class="frame" aria-hidden="true">
+        @for (cell of cells; track cell.index) {
+          <i></i>
+        }
+      </div>
+      <div class="columns">
+        @for (col of columns; track col) {
+          <button
+            type="button"
+            [class.hint]="store.hint() === col"
+            [disabled]="store.over() || store.aiToMove() || isFull(col)"
+            [attr.aria-label]="'Drop in column ' + (col + 1)"
+            (pointerenter)="aimed.set(col)"
+            (focus)="aimed.set(col)"
+            (click)="store.drop(col)"
+          ></button>
+        }
+      </div>
+    </div>
+
+    <div class="after" aria-live="polite">
+      @if (verdict()) {
+        <h2>{{ verdict() }}</h2>
+        <button type="button" class="btn btn-primary" (click)="store.nextRound()">
+          Next round
+        </button>
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>Ask for a move</h2>
+      <p>
+        The AI plays out what could follow each drop, up to eight moves ahead, and skips lines that
+        can’t beat one it has already found.
+      </p>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="store.over() || store.aiToMove()"
+        (click)="store.showHint()"
+      >
+        Suggest a column
+      </button>
+    </div>
+    <div class="panel">
+      <p>
+        Click a column, or press <strong>1</strong> to <strong>7</strong>. The centre column is part
+        of more lines than any other.
+      </p>
+      <button type="button" class="btn btn-ghost" (click)="store.resetScore()">Start over</button>
+    </div>
+  </aside>
+</section>

@@ -1,0 +1,368 @@
+@use 'sass:list';
+
+/* Six themes. Each sets the page colours, the two players, and how the twenty
+   game colours are tuned: --lift and --chroma change how light and how vivid
+   they are, and --wash pulls them all toward one tone. */
+
+/* Lightness, chroma and hue for every game, before a theme tunes them. */
+$games: (
+  hangman: (
+    0.9,
+    0.055,
+    95,
+  ),
+  bubble: (
+    0.79,
+    0.115,
+    232,
+  ),
+  rps: (
+    0.74,
+    0.15,
+    5,
+  ),
+  sudoku: (
+    0.84,
+    0.145,
+    86,
+  ),
+  memory: (
+    0.77,
+    0.125,
+    168,
+  ),
+  ttt: (
+    0.76,
+    0.12,
+    275,
+  ),
+  snake: (
+    0.83,
+    0.17,
+    125,
+  ),
+  blockfit: (
+    0.79,
+    0.15,
+    60,
+  ),
+  fruit: (
+    0.83,
+    0.1,
+    30,
+  ),
+  2048: (
+    0.81,
+    0.1,
+    70,
+  ),
+  queens: (
+    0.8,
+    0.12,
+    312,
+  ),
+  water: (
+    0.81,
+    0.105,
+    205,
+  ),
+  groups: (
+    0.89,
+    0.05,
+    165,
+  ),
+  chess: (
+    0.88,
+    0.015,
+    120,
+  ),
+  ludo: (
+    0.75,
+    0.16,
+    35,
+  ),
+  four: (
+    0.75,
+    0.135,
+    258,
+  ),
+  worm: (
+    0.81,
+    0.16,
+    150,
+  ),
+  blocks: (
+    0.77,
+    0.14,
+    296,
+  ),
+  mines: (
+    0.84,
+    0.11,
+    112,
+  ),
+  sky: (
+    0.9,
+    0.1,
+    90,
+  ),
+);
+
+:root {
+  @each $name, $tone in $games {
+    --accent-#{$name}: color-mix(
+      in oklab,
+      oklch(
+        calc(#{list.nth($tone, 1)} + var(--lift))
+          calc(#{list.nth($tone, 2)} * var(--chroma))
+          #{list.nth($tone, 3)}
+      ),
+      var(--wash) var(--wash-share)
+    );
+  }
+
+  /* On coloured shapes, which stay light enough for dark ink in every theme. */
+  --color-on-ink: #f6f6f1;
+
+  /* The third and fourth player. Every theme sets the first two itself. */
+  --p3: var(--color-amber);
+  --p4: var(--color-success);
+}
+
+/* Graphite with an electric lime. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0c0f14;
+  --color-surface: #141921;
+  --color-surface-alt: #1e2530;
+  --color-border: rgba(224, 234, 255, 0.11);
+  --color-border-strong: rgba(224, 234, 255, 0.22);
+  --color-text: #eff3f8;
+  --color-text-muted: #a9b3c1;
+  --color-text-faint: #8793a4;
+  --color-ink: #0c0f14;
+
+  --color-primary: #c6ef4e;
+  --color-primary-strong: #d7f97a;
+  --color-danger: #ff6d6d;
+  --color-success: #45cf9d;
+  --color-amber: #ffc94d;
+  --p1: #ff7f6b;
+  --p2: #62c6ff;
+
+  --tile: #2a3342;
+  --tile-hover: #374256;
+  --tile-edge: #131925;
+  --cube: #eff3f8;
+  --cube-ground: #1a212c;
+  --cube-shadow: rgba(0, 0, 0, 0.75);
+  --board-light: #dde4ec;
+  --board-dark: #5f7a9c;
+
+  --lift: 0;
+  --chroma: 1.06;
+  --wash: #ffffff;
+  --wash-share: 0%;
+  --text-mix: 0%;
+}
+
+/* Clean white with bright candy colours. */
+[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-alt: #e8ebf3;
+  --color-border: rgba(20, 26, 48, 0.13);
+  --color-border-strong: rgba(20, 26, 48, 0.27);
+  --color-text: #141a2b;
+  --color-text-muted: #4a5268;
+  --color-text-faint: #626a80;
+  --color-ink: #141a2b;
+
+  --color-primary: #7fa2ff;
+  --color-primary-strong: #97b4ff;
+  --color-danger: #f0564c;
+  --color-success: #35bd88;
+  --color-amber: #ffc13d;
+  --p1: #ff8d72;
+  --p2: #66baf8;
+
+  --tile: #dfe4f0;
+  --tile-hover: #eef1f8;
+  --tile-edge: #b4bdd2;
+  --cube: #ffffff;
+  --cube-ground: #cfd6e6;
+  --cube-shadow: rgba(38, 48, 86, 0.34);
+  --board-light: #eaeffb;
+  --board-dark: #86a0dc;
+
+  --lift: 0.01;
+  --chroma: 1.14;
+  --wash: #ffffff;
+  --wash-share: 0%;
+  --text-mix: 62%;
+}
+
+/* Linen, sage and faded print. */
+[data-theme='beige'] {
+  color-scheme: light;
+  --color-bg: #f3ebdc;
+  --color-surface: #fbf6eb;
+  --color-surface-alt: #e8dcc6;
+  --color-border: rgba(58, 45, 24, 0.15);
+  --color-border-strong: rgba(58, 45, 24, 0.3);
+  --color-text: #2e281c;
+  --color-text-muted: #5b513e;
+  --color-text-faint: #6b604b;
+  --color-ink: #2a2418;
+
+  --color-primary: #a3b878;
+  --color-primary-strong: #b4c88a;
+  --color-danger: #de7162;
+  --color-success: #7fae7c;
+  --color-amber: #dfae4f;
+  --p1: #e2947a;
+  --p2: #8fb6c2;
+
+  --tile: #e2d4ba;
+  --tile-hover: #eee3cf;
+  --tile-edge: #bca883;
+  --cube: #fdf9f0;
+  --cube-ground: #d6c6a6;
+  --cube-shadow: rgba(84, 62, 24, 0.36);
+  --board-light: #f2e7cf;
+  --board-dark: #a9ad7c;
+
+  --lift: 0;
+  --chroma: 0.8;
+  --wash: #dcc49a;
+  --wash-share: 26%;
+  --text-mix: 62%;
+}
+
+/* Espresso with blush and brass. */
+[data-theme='brown'] {
+  color-scheme: dark;
+  --color-bg: #1b120d;
+  --color-surface: #261a13;
+  --color-surface-alt: #35261c;
+  --color-border: rgba(255, 226, 200, 0.13);
+  --color-border-strong: rgba(255, 226, 200, 0.25);
+  --color-text: #f8ede0;
+  --color-text-muted: #cbb6a2;
+  --color-text-faint: #a8927e;
+  --color-ink: #1b120d;
+
+  --color-primary: #f4a48c;
+  --color-primary-strong: #f9b9a5;
+  --color-danger: #f5735c;
+  --color-success: #92bd78;
+  --color-amber: #ecb653;
+  --p1: #f58d68;
+  --p2: #8fc0bd;
+
+  --tile: #4a3527;
+  --tile-hover: #5d4535;
+  --tile-edge: #241710;
+  --cube: #f8ede0;
+  --cube-ground: #33231a;
+  --cube-shadow: rgba(0, 0, 0, 0.7);
+  --board-light: #efdcc2;
+  --board-dark: #a5714b;
+
+  --lift: 0;
+  --chroma: 0.9;
+  --wash: #e6a469;
+  --wash-share: 27%;
+  --text-mix: 0%;
+}
+
+/* Winter sky and northern lights. */
+[data-theme='nordic'] {
+  color-scheme: dark;
+  --color-bg: #111a27;
+  --color-surface: #192536;
+  --color-surface-alt: #243348;
+  --color-border: rgba(200, 224, 255, 0.13);
+  --color-border-strong: rgba(200, 224, 255, 0.25);
+  --color-text: #e9f1f8;
+  --color-text-muted: #a9bccf;
+  --color-text-faint: #8a9fb5;
+  --color-ink: #101927;
+
+  --color-primary: #7fe3c4;
+  --color-primary-strong: #a0eed6;
+  --color-danger: #ef7d88;
+  --color-success: #7fcf9f;
+  --color-amber: #ecc979;
+  --p1: #f19a8c;
+  --p2: #7fc4ef;
+
+  --tile: #314560;
+  --tile-hover: #405876;
+  --tile-edge: #17243a;
+  --cube: #e9f1f8;
+  --cube-ground: #22314a;
+  --cube-shadow: rgba(2, 8, 18, 0.7);
+  --board-light: #dbe7f1;
+  --board-dark: #5f8fa8;
+
+  --lift: 0.01;
+  --chroma: 0.8;
+  --wash: #96c9ee;
+  --wash-share: 28%;
+  --text-mix: 0%;
+}
+
+/* Pure black, pure white, and colours at full strength. */
+[data-theme='contrast'] {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-alt: #1f1f1f;
+  --color-border: rgba(255, 255, 255, 0.5);
+  --color-border-strong: rgba(255, 255, 255, 0.85);
+  --color-text: #ffffff;
+  --color-text-muted: #e4e4e4;
+  --color-text-faint: #c8c8c8;
+  --color-ink: #000000;
+
+  --color-primary: #ffe600;
+  --color-primary-strong: #fff066;
+  --color-danger: #ff7070;
+  --color-success: #3df58f;
+  --color-amber: #ffc400;
+  --p1: #ff8a5c;
+  --p2: #4fd8ff;
+
+  --tile: #3a3a3a;
+  --tile-hover: #565656;
+  --tile-edge: #8c8c8c;
+  --cube: #ffffff;
+  --cube-ground: #333333;
+  --cube-shadow: transparent;
+  --board-light: #ffffff;
+  --board-dark: #5c93ff;
+
+  --lift: 0.04;
+  --chroma: 1.35;
+  --wash: #ffffff;
+  --wash-share: 0%;
+  --text-mix: 0%;
+}
+
+/* The new theme opens out as a circle; the service animates its edge. While it
+   does, the page is one picture, so nothing else moves on its own. */
+.theme-wipe {
+  * {
+    transition: none !important;
+    view-transition-name: none !important;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
