@@ -1,0 +1,16 @@
+@for (roll of [rolls()]; track roll) {
+  <div class="toss" [class.rolling]="roll > 0">
+    <span class="shadow"></span>
+  </div>
+}
+<div class="stand">
+  <div class="cube" [style.transform]="turn()">
+    @for (face of faces; track face.value) {
+      <span class="face" [attr.data-value]="face.value">
+        @for (place of places; track place) {
+          <i [class.dot]="face.dots.includes(place)"></i>
+        }
+      </span>
+    }
+  </div>
+</div>

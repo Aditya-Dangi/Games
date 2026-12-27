@@ -8,8 +8,11 @@ import { Component, input, output } from '@angular/core';
 })
 export class HangmanKeyboard {
   readonly guessedLetters = input.required<ReadonlySet<string>>();
+  /** The guessed letters that are in the word. */
+  readonly hits = input.required<ReadonlySet<string>>();
+  readonly suggested = input<string | null>(null);
   readonly disabled = input(false);
   readonly letterSelected = output<string>();
 
-  readonly alphabet = Array.from({ length: 26 }, (_, i) => String.fromCharCode(97 + i));
+  protected readonly rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((row) => [...row]);
 }

@@ -1,11 +1,90 @@
 <header class="site-header">
   <div class="container bar">
-    <a routerLink="/" class="brand">
-      <img src="images/home/game-icon.png" alt="" class="brand-icon" width="32" height="32" />
+    <a routerLink="/" class="brand" aria-label="Games 4 Fun">
+      <svg class="logo" width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3 43 14 24 25 5 14Z" class="top" />
+        <path d="M5 14 24 25V46L5 35Z" class="left" />
+        <path d="M43 14 24 25V46L43 35Z" class="right" />
+        <g class="dots">
+          <ellipse cx="24" cy="14" rx="5" ry="2.900" />
+          <ellipse cx="10.500" cy="23.500" rx="2" ry="2.900" />
+          <ellipse cx="18.500" cy="36.500" rx="2" ry="2.900" />
+        </g>
+        <g class="pale">
+          <ellipse cx="29" cy="28" rx="1.900" ry="2.800" />
+          <ellipse cx="33.500" cy="30" rx="1.900" ry="2.800" />
+          <ellipse cx="38" cy="33" rx="1.900" ry="2.800" />
+        </g>
+      </svg>
       <span>Games 4 Fun</span>
     </a>
-    <nav class="nav" aria-label="Primary">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+
+    <nav aria-label="Primary">
+      <a routerLink="/" fragment="games">Games</a>
+      <a routerLink="/" fragment="ai">The AI</a>
+      <a routerLink="/scores">Scores</a>
     </nav>
+
+    <div class="tools">
+      <a routerLink="/scores" class="scores" aria-label="Scores" title="Scores">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 3h8v5a4 4 0 0 1-8 0ZM6 4.500H3.200A2.800 2.800 0 0 0 6 8M14 4.500h2.800A2.800 2.800 0 0 1 14 8M10 12v3M6.500 17h7"
+          />
+        </svg>
+      </a>
+      <button type="button" class="find" (click)="navigation.openFinder()">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
+          <circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="1.7" />
+          <path
+            d="m11.5 11.5 3.5 3.5"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="find-text">Find a game</span>
+        <kbd>{{ shortcut }}</kbd>
+      </button>
+      <app-theme-menu />
+      <button
+        type="button"
+        class="icon"
+        [attr.aria-pressed]="sound.enabled()"
+        aria-label="Sound"
+        [title]="sound.enabled() ? 'Turn sound off' : 'Turn sound on'"
+        (click)="sound.toggle()"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 8v4h3l4 3.5v-11L6 8Z" />
+          @if (sound.enabled()) {
+            <path class="wave" d="M13 7.5a3.5 3.5 0 0 1 0 5" />
+            <path class="wave late" d="M15.3 5.2a6.8 6.8 0 0 1 0 9.6" />
+          } @else {
+            <path d="m13.5 8 4 4M17.5 8l-4 4" />
+          }
+        </svg>
+      </button>
+    </div>
   </div>
 </header>

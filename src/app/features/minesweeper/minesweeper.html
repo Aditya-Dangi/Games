@@ -1,0 +1,112 @@
+<app-game-page-header gameId="minesweeper" />
+
+<section class="container play" style="--accent: var(--accent-mines)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Size"
+        [options]="levels"
+        [value]="store.level()"
+        (picked)="store.setLevel($event)"
+      />
+      <app-segmented
+        label="A tap will"
+        [options]="tools"
+        [value]="tool()"
+        (picked)="tool.set($event)"
+      />
+    </div>
+
+    <dl class="figures top">
+      <div>
+        <dt>Mines left</dt>
+        <dd>{{ store.minesLeft() }}</dd>
+      </div>
+      <div>
+        <dt>Time</dt>
+        <dd>{{ time() }}</dd>
+      </div>
+    </dl>
+
+    <div class="board" [class.lost]="store.status() === 'lost'" [style.--cols]="store.field().cols">
+      @for (cell of cells(); track store.level() + cell) {
+        @let number = store.numbers()[cell];
+        @let odds = store.odds()?.[cell];
+        <button
+          type="button"
+          [class.open]="number !== null"
+          [class.hit]="store.hit() === cell"
+          [class.odds]="odds !== null && odds !== undefined"
+          [style.--risk]="odds"
+          [style.--distance]="number !== null ? distance(cell) : 0"
+          [attr.data-number]="number || null"
+          [attr.aria-label]="label(cell)"
+          (click)="use(cell)"
+          (contextmenu)="$event.preventDefault(); store.toggleFlag(cell)"
+        >
+          @if (number !== null) {
+            {{ number || '' }}
+          } @else if (store.status() === 'lost' && store.mines().has(cell)) {
+            <svg viewBox="0 0 24 24" class="mine" aria-hidden="true">
+              <path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" />
+              <circle cx="12" cy="12" r="6.500" />
+              <circle cx="9.800" cy="9.800" r="1.700" class="gleam" />
+            </svg>
+          } @else if (store.flags().has(cell)) {
+            <svg viewBox="0 0 24 24" class="flag" aria-hidden="true">
+              <path d="M8 3v18" class="pole" />
+              <path d="M9 3.500l10 4.500-10 4.500Z" />
+            </svg>
+          } @else if (odds !== null && odds !== undefined) {
+            <span>{{ percent(odds) }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="after" aria-live="polite">
+      @if (verdict()) {
+        <h2>{{ verdict() }}</h2>
+        <button type="button" class="btn btn-primary" (click)="store.restart()">Play again</button>
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>What are the odds?</h2>
+      <p>
+        The AI counts every way the mines could lie that still fits the numbers, and turns that into
+        a risk for each square. <strong>0</strong> is safe and <strong>100</strong> is a mine.
+      </p>
+      @if (store.showOdds() && !store.over() && !store.odds()) {
+        <p>There are too many possibilities to count here. Open a few more squares.</p>
+      }
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [attr.aria-pressed]="store.showOdds()"
+          (click)="store.showOdds.set(!store.showOdds())"
+        >
+          {{ store.showOdds() ? 'Hide the odds' : 'Show the odds' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="store.over()"
+          (click)="store.digSafest()"
+        >
+          Open the safest
+        </button>
+      </div>
+    </div>
+    <div class="panel">
+      <p>
+        Right-click to flag, or switch taps to <strong>Flag</strong>. Your first square is always
+        safe. Click a number with all its flags to open the rest around it.
+      </p>
+      <button type="button" class="btn btn-ghost" (click)="store.restart()">Start over</button>
+    </div>
+  </aside>
+</section>

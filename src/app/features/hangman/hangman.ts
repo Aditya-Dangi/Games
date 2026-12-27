@@ -1,36 +1,61 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { TABLE_MODES } from '../../core/models/player.model';
+import { Players } from '../../core/services/players';
+import { isKeyTaken } from '../../core/util/util';
 import { GamePageHeader } from '../../shared/game-page-header/game-page-header';
+import { PlayerBar } from '../../shared/player-bar/player-bar';
+import { SegmentOption, Segmented } from '../../shared/segmented/segmented';
+import { Gallows } from './gallows/gallows';
 import { HangmanKeyboard } from './hangman-keyboard/hangman-keyboard';
-import { HangmanResultModal } from './hangman-result-modal/hangman-result-modal';
 import { HangmanStore, MAX_WRONG_GUESSES } from './hangman-store';
+import { HangmanLevel } from './letter-advisor';
 
 @Component({
   selector: 'app-hangman',
-  imports: [GamePageHeader, HangmanKeyboard, HangmanResultModal],
+  imports: [Gallows, GamePageHeader, HangmanKeyboard, PlayerBar, Segmented],
   providers: [HangmanStore],
   templateUrl: './hangman.html',
   styleUrl: './hangman.scss',
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class Hangman {
   protected readonly store = inject(HangmanStore);
-  protected readonly maxWrongGuesses = MAX_WRONG_GUESSES;
+  private readonly players = inject(Players);
+  protected readonly modes = TABLE_MODES;
+  protected readonly levels: readonly SegmentOption<HangmanLevel>[] = [
+    { value: 'casual', label: 'Casual' },
+    { value: 'sharp', label: 'Sharp' },
+  ];
 
-  @HostListener('document:keydown', ['$event'])
-  onKeydown(event: KeyboardEvent): void {
-    const key = event.key.toLowerCase();
-    if (/^[a-z]$/.test(key)) {
-      this.store.guessLetter(key);
-    }
-  }
+  protected readonly active = computed(() =>
+    this.store.isGameOver() ? null : this.store.currentPlayer(),
+  );
+  protected readonly missesLeft = computed(() => MAX_WRONG_GUESSES - this.store.wrongGuessCount());
+  protected readonly outcome = computed(() =>
+    this.store.isVictory() ? 'saved' : this.store.isDefeat() ? 'hanged' : 'playing',
+  );
 
-  protected resultText(): string {
+  protected readonly verdict = computed(() => {
     const winner = this.store.winner();
-    const scores = this.store.scores();
-    if (winner === 'tie') return `It's a tie — ${scores[1]} to ${scores[2]}.`;
-    if (winner === 1 || winner === 2) {
-      const loser = winner === 1 ? scores[2] : scores[1];
-      return `Player ${winner} wins ${scores[winner]} to ${loser}!`;
-    }
-    return `Player 1: ${scores[1]} correct · Player 2: ${scores[2]} correct`;
+    if (winner === null) return 'Nobody got it';
+    return winner === 'tie'
+      ? 'Saved, and it’s a tie'
+      : this.players.sideWinText(winner, this.store.mode());
+  });
+
+  protected readonly adviceText = computed(() => {
+    const advice = this.store.advice();
+    if (!advice) return '';
+    const { letter, fitting, containing } = advice;
+    const upper = letter.toUpperCase();
+    if (fitting === 1) return `Only one word in the list still fits, and it has ${upper} in it.`;
+    if (fitting === containing)
+      return `${fitting} words still fit and every one of them has ${upper} in it.`;
+    return `${fitting} words still fit, and ${containing} of them have ${upper} in them.`;
+  });
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    if (/^[a-z]$/.test(key) && !isKeyTaken(event)) this.store.guessLetter(key);
   }
 }

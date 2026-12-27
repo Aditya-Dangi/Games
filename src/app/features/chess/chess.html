@@ -1,0 +1,153 @@
+<app-game-page-header gameId="chess" />
+
+<section class="container play" style="--accent: var(--accent-chess)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Who is playing"
+        [options]="modes"
+        [value]="store.mode()"
+        (picked)="reset(store.setMode.bind(store, $event))"
+      />
+      @if (store.mode() === 'ai') {
+        <app-segmented
+          label="AI strength"
+          [options]="levels"
+          [value]="store.level()"
+          (picked)="reset(store.setLevel.bind(store, $event))"
+        />
+      }
+    </div>
+
+    <app-player-bar
+      unit="wins"
+      [mode]="store.mode()"
+      [scores]="[store.wins()[1], store.wins()[2]]"
+      [active]="active()"
+      [thinking]="store.aiToMove()"
+    />
+
+    <div class="table">
+      @if (store.showScore()) {
+        <div class="lead" role="img" [attr.aria-label]="scoreText()">
+          <span [style.scale]="'1 ' + whiteShare()"></span>
+        </div>
+      }
+      <div class="board">
+        @for (square of squares; track square.index) {
+          <button
+            type="button"
+            [class.dark]="square.dark"
+            [class.selected]="selected() === square.index"
+            [class.last]="
+              store.lastMove()?.from === square.index || store.lastMove()?.to === square.index
+            "
+            [class.checked]="store.checked() === square.index"
+            [class.target]="targets().has(square.index)"
+            [class.capture]="targets().has(square.index) && store.position().board[square.index]"
+            [class.hint]="store.hint()?.from === square.index || store.hint()?.to === square.index"
+            [attr.aria-label]="label(square.index)"
+            (click)="choose(square.index)"
+          >
+            @if (square.rank) {
+              <span class="rank" aria-hidden="true">{{ square.rank }}</span>
+            }
+            @if (square.file) {
+              <span class="file" aria-hidden="true">{{ square.file }}</span>
+            }
+          </button>
+        }
+        @for (piece of store.pieces(); track piece.id) {
+          <app-chess-piece
+            class="piece"
+            [class.lifted]="selected() === piece.square"
+            [code]="piece.code"
+            [style.--col]="piece.square % 8"
+            [style.--row]="(piece.square - (piece.square % 8)) / 8"
+          />
+        }
+
+        @if (promoting()) {
+          <div class="promotion">
+            <div>
+              <p>Turn the pawn into</p>
+              @for (kind of promotions; track kind) {
+                <button type="button" [attr.aria-label]="pieceNames[kind]" (click)="promote(kind)">
+                  <app-chess-piece [code]="kind * store.position().turn" />
+                </button>
+              }
+            </div>
+          </div>
+        }
+        @if (verdict(); as result) {
+          <app-game-result
+            [heading]="result.heading"
+            [detail]="result.detail"
+            (again)="reset(store.restart.bind(store))"
+          />
+        }
+      </div>
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>What the AI thinks</h2>
+      <p aria-live="polite">
+        {{
+          store.showScore()
+            ? scoreText()
+            : 'It can keep an eye on the game for you: who is ahead, and what it would play in your place.'
+        }}
+      </p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [attr.aria-pressed]="store.showScore()"
+          (click)="store.toggleScore()"
+        >
+          {{ store.showScore() ? 'Hide who’s ahead' : 'Show who’s ahead' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="!!store.ending() || store.aiToMove() || store.advising()"
+          (click)="store.askForHint()"
+        >
+          {{ store.advising() ? 'Thinking…' : 'Suggest a move' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Moves</h2>
+      @if (turns().length) {
+        <ol class="moves" tabindex="0" aria-label="Moves, latest first">
+          @for (turn of turns(); track turn.number) {
+            <li>
+              <span>{{ turn.number }}</span>
+              <b>{{ turn.white }}</b>
+              <b>{{ turn.black }}</b>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p>White starts. Pick a piece to see where it can go.</p>
+      }
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="!store.canUndo()"
+          (click)="reset(store.undo.bind(store))"
+        >
+          Take back
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="reset(store.restart.bind(store))">
+          Start over
+        </button>
+      </div>
+    </div>
+  </aside>
+</section>

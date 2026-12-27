@@ -1,53 +1,96 @@
-<app-game-page-header
-  title="Memory Matcher"
-  subtitle="Take turns with a friend — flip two cards, find a pair to score and go again."
-  accentVar="--accent-memory"
-/>
+<app-game-page-header gameId="memory-matcher" />
 
-<section class="container game">
-  <div class="toolbar">
-    <div class="difficulty-group" role="group" aria-label="Difficulty">
-      @for (level of difficulties; track level) {
+<section class="container play" style="--accent: var(--accent-memory)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Who is playing"
+        [options]="modes"
+        [value]="store.mode()"
+        (picked)="store.setMode($event)"
+      />
+      <app-segmented
+        label="Board size"
+        [options]="difficulties"
+        [value]="store.difficulty()"
+        (picked)="store.newGame($event)"
+      />
+    </div>
+
+    <app-player-bar
+      unit="pairs"
+      [mode]="store.mode()"
+      [scores]="store.scores()"
+      [active]="active()"
+      [thinking]="store.aiToMove()"
+    />
+
+    <div
+      class="board-wrap"
+      [style.--cols]="columns()"
+      [style.--rows]="store.cards().length / columns()"
+    >
+      <div class="grid">
+        @for (card of store.cards(); track card.id) {
+          <app-memory-card
+            [card]="card"
+            [place]="$index + 1"
+            [remembered]="isRemembered(card.id)"
+            [style.--order]="$index"
+            (cardClick)="store.flipCard(card.id)"
+          />
+        }
+      </div>
+      @if (verdict()) {
+        <app-game-result
+          [heading]="verdict()"
+          [detail]="resultDetail()"
+          (again)="store.newGame()"
+        />
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    @if (store.mode() === 'ai') {
+      <div class="panel">
+        <h2>How good is its memory?</h2>
+        <app-segmented
+          label="AI memory"
+          [options]="memories"
+          [value]="store.botMemory()"
+          (picked)="store.setBotMemory($event)"
+        />
+        <p>
+          It only knows cards that have been face up, and forgets some of them unless its memory is
+          perfect. It never peeks.
+        </p>
         <button
           type="button"
-          class="chip"
-          [class.active]="store.difficulty() === level"
-          (click)="store.newGame(level)"
+          class="btn btn-ghost"
+          [attr.aria-pressed]="showMemory()"
+          (click)="showMemory.set(!showMemory())"
         >
-          {{ level }}
+          {{ showMemory() ? 'Hide what it remembers' : 'Show what it remembers' }}
         </button>
-      }
-    </div>
-    <div class="stats">
-      <span>⏱ {{ formatTime(store.elapsedSeconds()) }}</span>
-      <span>Moves: {{ store.moves() }}</span>
-      <span>Pairs: {{ store.matchedPairs() }} / {{ store.totalPairs() }}</span>
-    </div>
-  </div>
-
-  <div class="turn-indicators">
-    <div class="turn-indicator" [class.active-turn]="store.currentPlayer() === 1">
-      <span class="dot p1"></span> Player 1 — {{ store.scores()[1] }} pairs
-    </div>
-    <div class="turn-indicator" [class.active-turn]="store.currentPlayer() === 2">
-      <span class="dot p2"></span> Player 2 — {{ store.scores()[2] }} pairs
-    </div>
-  </div>
-
-  <div class="board-wrap">
-    <div class="grid" [style.--cols]="columns">
-      @for (card of store.cards(); track card.id) {
-        <app-memory-card [card]="card" (cardClick)="store.flipCard(card.id)" />
-      }
-    </div>
-
-    @if (store.isWon()) {
-      <div class="complete-banner">
-        <p>{{ resultText() }}</p>
-        <button type="button" class="btn btn-primary" (click)="store.newGame()">Play Again</button>
       </div>
     }
-  </div>
-
-  <button type="button" class="btn btn-ghost restart-btn" (click)="store.newGame()">Restart</button>
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Time</dt>
+          <dd>{{ formatTime(store.elapsedSeconds()) }}</dd>
+        </div>
+        <div>
+          <dt>Turns</dt>
+          <dd>{{ store.moves() }}</dd>
+        </div>
+        <div>
+          <dt>Pairs left</dt>
+          <dd>{{ store.totalPairs() - store.matchedPairs() }}</dd>
+        </div>
+      </dl>
+      <button type="button" class="btn btn-ghost" (click)="store.newGame()">Deal again</button>
+    </div>
+  </aside>
 </section>

@@ -1,12 +1,18 @@
-<div class="keyboard" role="group" aria-label="Letter keyboard">
-  @for (letter of alphabet; track letter) {
-    <button
-      type="button"
-      [class.guessed]="guessedLetters().has(letter)"
-      [disabled]="disabled() || guessedLetters().has(letter)"
-      (click)="letterSelected.emit(letter)"
-    >
-      {{ letter }}
-    </button>
+<div class="keyboard" role="group" aria-label="Letters">
+  @for (row of rows; track $index) {
+    <div class="row">
+      @for (letter of row; track letter) {
+        <button
+          type="button"
+          [class.hit]="hits().has(letter)"
+          [class.miss]="guessedLetters().has(letter) && !hits().has(letter)"
+          [class.suggested]="suggested() === letter"
+          [disabled]="disabled() || guessedLetters().has(letter)"
+          (click)="letterSelected.emit(letter)"
+        >
+          {{ letter }}
+        </button>
+      }
+    </div>
   }
 </div>

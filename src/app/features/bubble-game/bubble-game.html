@@ -1,51 +1,107 @@
-<app-game-page-header
-  title="Bubble Game"
-  subtitle="Is your reaction time fast? Tap the bubble matching the target number."
-  accentVar="--accent-bubble"
-/>
+<app-game-page-header gameId="bubble-game" />
 
-<section class="container game">
-  <div class="controls">
-    <button type="button" class="btn btn-primary" (click)="store.start()" [disabled]="store.isRunning()">
-      Start
-    </button>
-    <button type="button" class="btn btn-ghost" (click)="store.reset()">Reset</button>
-  </div>
-
-  <div class="panel">
-    <div class="stats">
-      <div class="stat">
-        <h2>Time</h2>
-        <div class="stat-box">{{ store.timeLeft() }}</div>
+<section class="container play" style="--accent: var(--accent-bubble)">
+  <div class="play-board">
+    <div class="status">
+      <div class="target" aria-live="polite">
+        <span>Find</span>
+        @for (target of [store.targetNumber()]; track target) {
+          <b>{{ target }}</b>
+        }
       </div>
-      <div class="stat">
-        <h2>Target</h2>
-        <div class="stat-box">{{ store.targetNumber() }}</div>
-      </div>
-      <div class="stat">
-        <h2>Your Hit</h2>
-        <div class="stat-box">{{ store.lastHit() ?? '' }}</div>
-      </div>
-      <div class="stat">
-        <h2>Score</h2>
-        <div class="stat-box">{{ store.score() }}</div>
-      </div>
+      <dl class="figures">
+        <div>
+          <dt>Score</dt>
+          <dd>{{ store.score() }}</dd>
+        </div>
+        <div>
+          <dt>Streak</dt>
+          <dd>{{ store.streak() }}</dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd [class.hurry]="store.isRunning() && store.timeLeft() <= 10">
+            {{ store.timeLeft() }}
+          </dd>
+        </div>
+      </dl>
     </div>
 
-    <div class="bubbles">
-      @for (value of store.bubbles(); track $index) {
-        <button type="button" class="bubble" (click)="store.selectBubble(value)">{{ value }}</button>
+    <div class="field" #field>
+      <span class="time" [style.scale]="timeShare() + ' 1'"></span>
+      <div class="bubbles" [class.idle]="!store.isRunning()">
+        @for (bubble of store.bubbles(); track bubble.id) {
+          <button
+            #element
+            type="button"
+            [class.missed]="missedId() === bubble.id"
+            [disabled]="!store.isRunning()"
+            [style.--size]="bubble.size"
+            [style.--order]="$index % 9"
+            [style.translate]="bubble.shiftX + 'px ' + bubble.shiftY + 'px'"
+            (click)="onBubble(bubble, element)"
+          >
+            {{ bubble.digit }}
+          </button>
+        }
+      </div>
+
+      @for (pop of pops(); track pop.id) {
+        <div class="pop" [style.left.px]="pop.x" [style.top.px]="pop.y" aria-hidden="true">
+          @for (droplet of droplets; track droplet) {
+            <i [style.--angle]="droplet * 45 + 'deg'"></i>
+          }
+          <b (animationend)="clearPop(pop.id)">+{{ pop.points }}</b>
+        </div>
+      }
+
+      @if (store.status() === 'idle') {
+        <div class="intro">
+          <button type="button" class="btn btn-primary" (click)="store.start()">
+            Start the clock
+          </button>
+        </div>
+      } @else if (store.status() === 'finished') {
+        <app-game-result
+          [heading]="store.score() + ' points'"
+          [detail]="resultDetail()"
+          (again)="store.start()"
+        />
       }
     </div>
   </div>
-</section>
 
-@if (store.isFinished()) {
-  <div class="overlay" role="dialog" aria-modal="true" aria-label="Final score">
-    <div class="modal">
-      <p class="score-label">Your score is</p>
-      <p class="score-value">{{ store.score() }}</p>
-      <button type="button" class="btn btn-primary" (click)="store.reset()">Play Again</button>
+  <aside class="play-side">
+    <div class="panel">
+      <h2>It keeps up with you</h2>
+      <p>
+        The game times how long each number takes you to find. Get quick and it adds bubbles; slow
+        down and it takes some away.
+      </p>
+      <dl class="figures">
+        <div>
+          <dt>Bubbles</dt>
+          <dd>{{ store.bubbles().length }}</dd>
+        </div>
+        <div>
+          <dt>Average find</dt>
+          <dd>{{ averageFind() }}</dd>
+        </div>
+      </dl>
     </div>
-  </div>
-}
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Your best</dt>
+          <dd>{{ store.best() || '–' }}</dd>
+        </div>
+      </dl>
+      <p>
+        A pop is worth <strong>10</strong>, plus <strong>2</strong> for each one in a row before it.
+      </p>
+      @if (store.isRunning()) {
+        <button type="button" class="btn btn-ghost" (click)="store.start()">Start over</button>
+      }
+    </div>
+  </aside>
+</section>

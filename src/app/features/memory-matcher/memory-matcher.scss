@@ -1,107 +1,25 @@
-.game {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: var(--space-8);
-}
-
-.toolbar {
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
-}
-
-.difficulty-group {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.chip {
-  text-transform: capitalize;
-}
-
-.stats {
-  display: flex;
-  gap: var(--space-4);
-  color: var(--color-text-muted);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.turn-indicators {
-  display: flex;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-}
-
-.turn-indicator {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 600;
-  color: var(--color-text-muted);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-
-  &.active-turn {
-    background: color-mix(in srgb, var(--accent-memory) 16%, transparent);
-    color: var(--color-text);
-  }
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-
-  &.p1 {
-    background: var(--color-primary-strong);
-  }
-
-  &.p2 {
-    background: var(--accent-memory);
-  }
-}
-
 .board-wrap {
   position: relative;
-  width: 100%;
-  max-width: 480px;
+  /* Cards are 6/5 as tall as they are wide, and the whole deal should fit on screen. */
+  width: min(100%, 660px, max(330px, (100dvh - 430px) * var(--cols) / var(--rows) / 1.2));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  gap: var(--space-3);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(6px, 1.4vw, 14px);
+  padding: 8px;
 }
 
-.complete-banner {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  background: rgba(6, 7, 11, 0.85);
-  border-radius: var(--radius-md);
-  backdrop-filter: blur(3px);
-  text-align: center;
-  padding: var(--space-4);
+app-memory-card {
+  animation: deal 460ms calc(var(--order) * 32ms) var(--ease-out) both;
+}
 
-  p {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    color: var(--color-text);
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(-120px) rotate(-14deg);
   }
-}
-
-.restart-btn {
-  margin-top: var(--space-6);
 }

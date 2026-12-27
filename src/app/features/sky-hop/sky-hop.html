@@ -1,0 +1,54 @@
+<app-game-page-header gameId="sky-hop" />
+
+<section class="container play" style="--accent: var(--accent-sky)">
+  <div class="play-board">
+    <div class="stage" (pointerdown)="tap()">
+      <canvas
+        #canvas
+        role="img"
+        aria-label="A paper plane flying between towers. Press space to climb."
+      ></canvas>
+      @if (status() === 'ready') {
+        <p class="tip">Tap, or press space</p>
+      } @else if (status() !== 'over') {
+        @for (points of [score()]; track points) {
+          <b class="points" aria-live="polite">{{ points }}</b>
+        }
+      } @else {
+        <app-game-result
+          [heading]="score() + (score() === 1 ? ' tower' : ' towers')"
+          [detail]="resultDetail()"
+          action="Fly again"
+          (again)="start()"
+        />
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Your best</dt>
+          <dd>{{ best() || '–' }}</dd>
+        </div>
+      </dl>
+      <p>The wind picks up and the gaps close in until you have passed 40 towers.</p>
+    </div>
+    <div class="panel">
+      <h2>Autopilot</h2>
+      <p>
+        Many times a second, the AI plays out the next half second twice, once with a hop and once
+        without, and picks the one that stays in the air.
+      </p>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [attr.aria-pressed]="autopilot()"
+        (click)="toggleAutopilot()"
+      >
+        {{ autopilot() ? 'Take the controls' : 'Watch it fly' }}
+      </button>
+    </div>
+  </aside>
+</section>

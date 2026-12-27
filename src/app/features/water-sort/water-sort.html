@@ -1,0 +1,98 @@
+<app-game-page-header gameId="water-sort" />
+
+<section class="container play" style="--accent: var(--accent-water)">
+  <div class="play-board">
+    <dl class="figures top">
+      <div>
+        <dt>Level</dt>
+        <dd>{{ store.level() }}</dd>
+      </div>
+      <div>
+        <dt>Pours</dt>
+        <dd>{{ store.pours() }}</dd>
+      </div>
+    </dl>
+
+    <div class="table">
+      <div class="rack">
+        @for (tube of store.tubes(); track $index) {
+          <button
+            #tube
+            type="button"
+            class="tube"
+            [class.selected]="selected() === $index"
+            [class.refused]="refused() === $index"
+            [class.pouring]="tilt()?.from === $index"
+            [class.hint-from]="store.hint()?.from === $index"
+            [class.hint-to]="store.hint()?.to === $index"
+            [class.complete]="isComplete(tube)"
+            [style.--x]="tilt()?.x + 'px'"
+            [style.--y]="tilt()?.y + 'px'"
+            [style.--side]="tilt()?.side"
+            [attr.aria-label]="label(tube, $index)"
+            [attr.aria-pressed]="selected() === $index"
+            (click)="choose($index)"
+          >
+            <span class="glass">
+              @for (colour of tube; track $index) {
+                <i [style.background-color]="colours[colour].value"></i>
+              }
+            </span>
+          </button>
+        }
+      </div>
+      @if (store.done()) {
+        <app-game-result
+          [heading]="'Level ' + store.level() + ' sorted'"
+          [detail]="'Done in ' + store.pours() + ' pours.'"
+          action="Next level"
+          (again)="store.nextLevel()"
+        />
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>Stuck?</h2>
+      <p aria-live="polite">
+        {{
+          store.advice() ||
+            'The AI solves the whole puzzle from where you are now, then shows you only the next pour.'
+        }}
+      </p>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="store.done()"
+        (click)="reset(store.showHint.bind(store))"
+      >
+        Show the next pour
+      </button>
+    </div>
+    <div class="panel">
+      <p>Every level can be finished without the spare tube.</p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="!store.canUndo()"
+          (click)="reset(store.undo.bind(store))"
+        >
+          Undo
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="store.extraUsed() || store.done()"
+          (click)="reset(store.addTube.bind(store))"
+        >
+          Add a tube
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="reset(store.restart.bind(store))">
+          Start over
+        </button>
+      </div>
+    </div>
+  </aside>
+</section>

@@ -1,0 +1,108 @@
+.top {
+  width: min(100%, 460px);
+}
+
+.board {
+  position: relative;
+  width: min(100%, 500px, max(300px, 100dvh - 380px));
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  container-type: inline-size;
+  user-select: none;
+}
+
+.cells {
+  --gap: 10px;
+  position: relative;
+  display: grid;
+  grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+  gap: var(--gap);
+  aspect-ratio: 1;
+
+  span {
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  }
+}
+
+.tile {
+  position: absolute;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  aspect-ratio: 1;
+  transform: translate(
+    calc(var(--col) * (100% + var(--gap))),
+    calc(var(--row) * (100% + var(--gap)))
+  );
+  transition: transform 130ms var(--ease-in-out);
+  z-index: 2;
+
+  &.absorbed {
+    z-index: 1;
+  }
+
+  b {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -5px 0 rgba(0, 0, 0, 0.14);
+    color: var(--color-ink);
+    font-size: min(11cqi, calc(32cqi / var(--digits)));
+    font-weight: 760;
+    font-stretch: 112%;
+    letter-spacing: -0.05em;
+  }
+}
+
+.spawned {
+  animation: spawn 220ms 100ms var(--ease-spring) backwards;
+}
+
+.merged {
+  animation: merge 240ms 90ms var(--ease-spring) backwards;
+}
+
+.arrow {
+  position: absolute;
+  inset: 22%;
+  z-index: 3;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+  pointer-events: none;
+  animation: point 620ms infinite alternate ease-in-out;
+}
+
+.how {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+@keyframes spawn {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes merge {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.16;
+  }
+}
+
+@keyframes point {
+  to {
+    scale: 1.14;
+  }
+}

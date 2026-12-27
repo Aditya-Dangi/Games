@@ -17,7 +17,7 @@ export interface WinResult {
   line: number[] | null;
 }
 
-export function checkWinner(board: TttCell[]): WinResult {
+export function checkWinner(board: readonly TttCell[]): WinResult {
   for (const line of WIN_LINES) {
     const [a, b, c] = line;
     if (board[a] && board[a] === board[b] && board[a] === board[c]) {
@@ -27,6 +27,6 @@ export function checkWinner(board: TttCell[]): WinResult {
   return { winner: null, line: null };
 }
 
-export function isDraw(board: TttCell[]): boolean {
+export function isDraw(board: readonly TttCell[]): boolean {
   return board.every((cell) => cell !== null);
 }

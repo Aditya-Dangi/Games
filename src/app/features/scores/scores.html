@@ -1,0 +1,227 @@
+<section class="container head">
+  <h1>Scores</h1>
+  <p>
+    @if (history.matches().length) {
+      {{ summary() }}
+    } @else {
+      Finish a game and it shows up here, with who won and when.
+    }
+  </p>
+</section>
+
+@if (history.matches().length) {
+  <div class="container filters">
+    <app-segmented
+      label="Kind of game"
+      [options]="kinds"
+      [value]="kind()"
+      (picked)="kind.set($event)"
+    />
+    <select #choice aria-label="Game" [value]="game()" (change)="filterByGame(choice.value)">
+      <option value="">Every game</option>
+      @for (played of playedGames(); track played.id) {
+        <option [value]="played.id" [selected]="played.id === game()">{{ played.title }}</option>
+      }
+    </select>
+  </div>
+}
+
+<div class="container layout">
+  <section class="results" aria-label="Results">
+    @for (day of days(); track day.key) {
+      <h2>{{ day.label }}</h2>
+      <ul>
+        @for (match of day.matches; track match.id) {
+          <li class="match" [style.--accent]="accent(match)">
+            <app-game-art class="art" [id]="match.game" />
+            <div class="what">
+              <b>{{ title(match.game) }}</b>
+              <span>{{ kindNames[match.kind] }}, {{ time(match) }}</span>
+            </div>
+            @if (match.sides.length) {
+              <ol class="sides" [class.many]="match.sides.length > 2">
+                @for (side of match.sides; track $index) {
+                  <li [class.won]="match.winner === $index">
+                    <span class="who">{{ sideName(side) }}</span>
+                    @if (match.winner === $index) {
+                      <span class="tag">Won</span>
+                    }
+                    @if (side.score !== undefined) {
+                      <span class="points">{{ side.score }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+            <p class="note" [class.alone]="!match.sides.length">
+              @if (match.sides.length && match.winner === null) {
+                <b>Draw.</b>
+              }
+              {{ match.note }}
+            </p>
+            <button
+              type="button"
+              class="remove"
+              title="Remove this result"
+              [attr.aria-label]="'Remove this ' + title(match.game) + ' result'"
+              (click)="history.remove(match.id)"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="m3 3 8 8M11 3l-8 8" />
+              </svg>
+            </button>
+          </li>
+        }
+      </ul>
+    } @empty {
+      @if (history.matches().length) {
+        <p class="nothing">Nothing here yet. Try another filter.</p>
+      } @else {
+        <div class="nothing">
+          <p>Good ones to start with, for two or more:</p>
+          <div class="invites">
+            @for (game of inviting; track game.id) {
+              <a
+                class="btn"
+                [routerLink]="game.route"
+                [style.--accent]="'var(' + game.accentVar + ')'"
+                >{{ game.title }}</a
+              >
+            }
+          </div>
+        </div>
+      }
+    }
+    @if (shown().length > limit()) {
+      <button type="button" class="btn btn-ghost more" (click)="showMore()">
+        Show more ({{ shown().length - limit() }} left)
+      </button>
+    }
+  </section>
+
+  <aside>
+    @if (standings().length) {
+      <section class="panel leads">
+        <h2>Standings</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Player</th>
+              <th scope="col"><abbr title="Won">W</abbr></th>
+              <th scope="col"><abbr title="Drawn">D</abbr></th>
+              <th scope="col"><abbr title="Lost">L</abbr></th>
+              <th scope="col">Win rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of standings(); track row.name) {
+              <tr>
+                <th scope="row">{{ row.name }}</th>
+                <td>{{ row.won }}</td>
+                <td>{{ row.drawn }}</td>
+                <td>{{ row.lost }}</td>
+                <td class="rate" [style.--rate]="row.rate">{{ (row.rate * 100).toFixed(0) }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    @for (
+      group of [
+        { title: 'Head to head', rows: headToHead() },
+        { title: 'You against the AI', rows: againstAi() },
+      ];
+      track group.title
+    ) {
+      @if (group.rows.length) {
+        <section class="panel" [class.leads]="!$index">
+          <h2>{{ group.title }}</h2>
+          @for (row of group.rows; track row.key) {
+            <div class="rivalry">
+              @if (row.title) {
+                <p class="names">
+                  <b>{{ row.title }}</b>
+                </p>
+              }
+              <p class="names">
+                <span
+                  >{{ row.left }} <b>{{ row.leftWins }}</b></span
+                >
+                @if (row.draws) {
+                  <span class="draws"
+                    >{{ row.draws }} {{ row.draws === 1 ? 'draw' : 'draws' }}</span
+                  >
+                }
+                <span
+                  ><b>{{ row.rightWins }}</b> {{ row.right }}</span
+                >
+              </p>
+              <div class="split" aria-hidden="true">
+                @if (row.leftWins) {
+                  <i [style.flex-grow]="row.leftWins"></i>
+                }
+                @if (row.draws) {
+                  <i class="drawn" [style.flex-grow]="row.draws"></i>
+                }
+                @if (row.rightWins) {
+                  <i class="right" [style.flex-grow]="row.rightWins"></i>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+    }
+
+    @if (bests().length) {
+      <section class="panel">
+        <h2>Personal bests</h2>
+        <dl class="bests">
+          @for (row of bests(); track row.game.id) {
+            <div>
+              <dt>{{ row.game.title }}</dt>
+              <dd>{{ row.best.toLocaleString() }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+
+    <section class="panel">
+      <h2>Who’s playing</h2>
+      <ol class="people">
+        @for (seat of seats; track seat) {
+          <li><app-player-name [seat]="seat" /></li>
+        }
+      </ol>
+      <p>Click a name to change it. New results use the new name; old ones keep theirs.</p>
+    </section>
+
+    @if (history.matches().length) {
+      <section class="panel">
+        <h2>Kept on this device</h2>
+        <p>Scores stay in this browser and are never sent anywhere.</p>
+        @if (confirming()) {
+          <p>
+            <strong
+              >Delete all {{ history.matches().length }} results? This can’t be undone. Personal
+              bests stay.</strong
+            >
+          </p>
+          <div class="panel-actions">
+            <button type="button" class="btn delete" (click)="clear()">Delete all</button>
+            <button type="button" class="btn btn-ghost" (click)="confirming.set(false)">
+              Keep them
+            </button>
+          </div>
+        } @else {
+          <button type="button" class="btn btn-ghost" (click)="confirming.set(true)">
+            Clear the history
+          </button>
+        }
+      </section>
+    }
+  </aside>
+</div>

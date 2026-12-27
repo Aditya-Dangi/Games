@@ -1,0 +1,73 @@
+<app-game-page-header gameId="fruit-merge" />
+
+<section class="container play" style="--accent: var(--accent-fruit)">
+  <div class="play-board">
+    <dl class="figures top">
+      <div>
+        <dt>Score</dt>
+        <dd>{{ score() }}</dd>
+      </div>
+      <div>
+        <dt>Next</dt>
+        <dd class="next">{{ nextName() }}</dd>
+      </div>
+      <div>
+        <dt>Your best</dt>
+        <dd>{{ best() || '–' }}</dd>
+      </div>
+    </dl>
+
+    <div class="stage">
+      <canvas
+        #canvas
+        role="img"
+        aria-label="A box of fruit. Use the left and right arrows to aim and space to drop."
+        (pointermove)="aimAt($event)"
+        (pointerdown)="aimAt($event)"
+        (pointerup)="drop()"
+      ></canvas>
+      @if (over()) {
+        <app-game-result
+          [heading]="score() + ' points'"
+          [detail]="resultDetail()"
+          (again)="restart()"
+        />
+      }
+    </div>
+    <p class="how">Move to aim, let go to drop. Or use the arrow keys and space.</p>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <h2>What makes what</h2>
+      <canvas
+        #ladder
+        class="ladder"
+        role="img"
+        aria-label="Cherry, strawberry, grape, clementine, tomato, apple, pear, peach, pineapple, melon, watermelon"
+      ></canvas>
+      <p>Two of a kind become the next fruit along. Two watermelons vanish.</p>
+    </div>
+    <div class="panel">
+      <h2>Drop guide</h2>
+      <p>
+        {{
+          guide()
+            ? guideText()
+            : 'The AI looks for a matching fruit with a clear path above it, and lights up where to drop.'
+        }}
+      </p>
+      <div class="panel-actions">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [attr.aria-pressed]="guide()"
+          (click)="guide.set(!guide())"
+        >
+          {{ guide() ? 'Hide the guide' : 'Show the guide' }}
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="restart()">Start over</button>
+      </div>
+    </div>
+  </aside>
+</section>

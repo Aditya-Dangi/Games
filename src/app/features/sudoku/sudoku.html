@@ -1,64 +1,126 @@
-<app-game-page-header
-  title="Sudoku"
-  subtitle="Fill every row, column and 3x3 box with 1-9 — no repeats."
-  accentVar="--accent-sudoku"
-/>
+<app-game-page-header gameId="sudoku" />
 
-<section class="container game">
-  <div class="toolbar">
-    <div class="difficulty-group" role="group" aria-label="Difficulty">
-      @for (level of difficulties; track level) {
-        <button
-          type="button"
-          class="chip"
-          [class.active]="store.difficulty() === level"
-          (click)="store.newPuzzle(level)"
-        >
-          {{ level }}
+<section class="container play" style="--accent: var(--accent-sudoku)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Difficulty"
+        [options]="difficulties"
+        [value]="store.difficulty()"
+        (picked)="store.newPuzzle($event)"
+      />
+    </div>
+
+    <div class="board-wrap">
+      <div class="board" [class.complete]="store.isComplete()">
+        @for (cells of store.board(); track $index; let row = $index) {
+          @for (cell of cells; track $index; let col = $index) {
+            <app-sudoku-cell
+              [cell]="cell"
+              [row]="row"
+              [col]="col"
+              [selected]="isSelected(row, col)"
+              [peer]="isPeer(row, col)"
+              [same]="cell.value !== null && cell.value === selectedValue()"
+              [invalid]="isInvalid(row, col)"
+              [clue]="isClue(row, col)"
+              (cellClick)="store.selectCell(row, col)"
+            />
+          }
+        }
+      </div>
+      @if (store.isComplete()) {
+        <app-game-result
+          heading="Solved"
+          [detail]="resultDetail()"
+          action="New puzzle"
+          (again)="store.newPuzzle()"
+        />
+      }
+    </div>
+
+    <div class="numpad" role="group" aria-label="Digits">
+      @for (n of digits; track n) {
+        <button type="button" [disabled]="store.placed()[n] >= 9" (click)="store.setValue(n)">
+          {{ n }}
+          <span class="left" [attr.aria-label]="9 - store.placed()[n] + ' left'">{{
+            9 - store.placed()[n]
+          }}</span>
         </button>
       }
     </div>
-    <div class="stats">
-      <span class="timer">⏱ {{ formatTime(store.elapsedSeconds()) }}</span>
-      <button type="button" class="btn btn-ghost" (click)="store.reset()">Reset</button>
-      <button type="button" class="btn btn-primary" (click)="store.newPuzzle()">New Puzzle</button>
+
+    <div class="tools">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [class.on]="store.noteMode()"
+        [attr.aria-pressed]="store.noteMode()"
+        (click)="store.noteMode.set(!store.noteMode())"
+      >
+        Notes {{ store.noteMode() ? 'on' : 'off' }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="!store.canUndo()"
+        (click)="store.undo()"
+      >
+        Undo
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="store.setValue(null)">Erase</button>
     </div>
   </div>
 
-  <div class="board-wrap">
-    <div class="board" [class.complete]="store.isComplete()">
-      @for (rowArr of store.board(); track $index; let row = $index) {
-        @for (cell of rowArr; track $index; let col = $index) {
-          <app-sudoku-cell
-            [cell]="cell"
-            [row]="row"
-            [col]="col"
-            [selected]="isSelected(row, col)"
-            [peer]="isPeer(row, col)"
-            [invalid]="isInvalid(row, col)"
-            (cellClick)="store.selectCell(row, col)"
-          />
-        }
+  <aside class="play-side">
+    <div class="panel coach" [class.talking]="store.hint()" aria-live="polite">
+      @if (store.hint(); as hint) {
+        <h2>{{ hint.title }}</h2>
+        <p>{{ hint.explanation }}</p>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-dark" (click)="store.acceptHint()">
+            Put {{ hint.value }} there
+          </button>
+          <button type="button" class="btn btn-line" (click)="store.hint.set(null)">
+            I’ve got it
+          </button>
+        </div>
+      } @else {
+        <h2>Stuck?</h2>
+        <p>
+          The coach reads the board, finds the simplest next step and tells you why it works, so you
+          can spot the next one yourself.
+        </p>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="store.isComplete()"
+          (click)="store.askCoach()"
+        >
+          Ask the coach
+        </button>
       }
     </div>
 
-    @if (store.isComplete()) {
-      <div class="complete-banner">
-        <p>🎉 Solved in {{ formatTime(store.elapsedSeconds()) }}</p>
-        <button type="button" class="btn btn-primary" (click)="store.newPuzzle()">Play Again</button>
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Time</dt>
+          <dd>{{ formatTime(store.elapsedSeconds()) }}</dd>
+        </div>
+        <div>
+          <dt>Filled</dt>
+          <dd>{{ store.filled() }}/81</dd>
+        </div>
+      </dl>
+      <div class="panel-actions">
+        <button type="button" class="btn btn-ghost" (click)="store.reset()">Clear my digits</button>
+        <button type="button" class="btn btn-ghost" (click)="store.newPuzzle()">New puzzle</button>
       </div>
-    }
-  </div>
-
-  <div class="numpad" role="group" aria-label="Number input">
-    @for (n of numpad; track n) {
-      <button type="button" (click)="store.setValue(n)">{{ n }}</button>
-    }
-    <button type="button" class="clear" (click)="store.setValue(null)" aria-label="Clear cell">✕</button>
-  </div>
-
-  <p class="instructions">
-    Tap a cell, then choose a number below (or use your keyboard). Cells that conflict with the
-    Sudoku rules are highlighted in red until you fix them.
-  </p>
+      <p class="keys">
+        Keyboard: arrows to move, <strong>1–9</strong> to fill, <strong>N</strong> for notes,
+        <strong>H</strong> for the coach.
+      </p>
+    </div>
+  </aside>
 </section>

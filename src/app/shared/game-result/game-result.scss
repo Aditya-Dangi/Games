@@ -1,0 +1,55 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  border-radius: inherit;
+  background: rgba(8, 11, 10, 0.62);
+  animation: veil 300ms both;
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(100%, 360px);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--accent, var(--color-primary));
+  color: var(--color-ink);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: land 620ms 120ms var(--ease-spring) both;
+}
+
+h2 {
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.btn-dark {
+  margin-top: var(--space-2);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+
+a {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(-4deg) scale(0.86);
+  }
+}

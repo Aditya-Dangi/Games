@@ -1,0 +1,18 @@
+/// Every seat has its own shape as well as its colour, set by a `data-seat` attribute.
+@mixin seat-shapes {
+  & {
+    border-radius: 50%;
+  }
+
+  &[data-seat='1'] {
+    border-radius: 24%;
+  }
+
+  &[data-seat='2'] {
+    border-radius: 50% 50% 14% 14%;
+  }
+
+  &[data-seat='3'] {
+    border-radius: 50% 12%;
+  }
+}

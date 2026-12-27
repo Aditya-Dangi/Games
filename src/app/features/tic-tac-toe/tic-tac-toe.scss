@@ -1,104 +1,171 @@
-.game {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: var(--space-8);
-}
-
-.turn-indicators {
-  display: flex;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-
-.turn-indicator {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 600;
-  color: var(--color-text-muted);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-
-  &.active-turn {
-    background: color-mix(in srgb, var(--accent-ttt) 16%, transparent);
-    color: var(--color-text);
-  }
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-
-  &.p1 {
-    background: var(--color-primary-strong);
-  }
-
-  &.p2 {
-    background: var(--accent-ttt);
-  }
-}
-
-.status {
-  font-weight: 600;
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-5);
-
-  &.win {
-    color: var(--accent-ttt);
-  }
-}
-
 .board {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 88px);
-  grid-template-rows: repeat(3, 88px);
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 18px 12px;
+  width: min(100%, 500px, max(320px, 100dvh - 440px));
+  aspect-ratio: 1;
 }
 
-.cell {
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--color-text);
-  transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+/* Raised keys: the darker edge below is the side of the block. */
+button:not(.btn) {
+  --edge: var(--tile-edge);
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--tile);
+  box-shadow: 0 9px 0 var(--edge);
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    background-color 260ms,
+    opacity 260ms;
 
   &:not(:disabled):hover {
-    background: color-mix(in srgb, var(--accent-ttt) 16%, var(--color-surface));
+    background: var(--tile-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 0 var(--edge);
   }
 
+  &.filled,
   &:not(:disabled):active {
-    transform: scale(0.95);
+    transform: translateY(6px);
+    box-shadow: 0 3px 0 var(--edge);
   }
 
-  &.win-cell {
-    background: color-mix(in srgb, var(--color-success) 22%, var(--color-surface));
-    border-color: var(--color-success);
+  /* A hint of the mark about to be placed. */
+  &:not(:disabled):hover::after {
+    content: '';
+    position: absolute;
+    inset: 38%;
+    border-radius: 50%;
+    background: var(--p1);
   }
 }
 
-.scoreboard {
+.o-turn button:not(:disabled):hover::after {
+  border-radius: 4px;
+  background: var(--p2);
+}
+
+.over button:not(.winning) {
+  opacity: 0.4;
+}
+
+.winning {
+  background: var(--color-on-ink) !important;
+}
+
+[data-outlook]::before {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+[data-outlook='win']::before {
+  background: var(--color-success);
+}
+/* Told apart by shape as well as colour. */
+[data-outlook='draw']::before {
+  border-radius: 3px;
+  background: var(--color-amber);
+}
+[data-outlook='loss']::before {
+  background: var(--color-danger);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.mark {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--p1);
+  stroke-width: 15;
+  stroke-linecap: round;
+
+  path,
+  circle {
+    stroke-dasharray: 1 2;
+    animation: stroke-in 260ms var(--ease-in-out) both;
+  }
+
+  path + path {
+    animation-delay: 180ms;
+  }
+
+  &.o {
+    stroke: var(--p2);
+  }
+
+  &.o circle {
+    animation-duration: 420ms;
+  }
+}
+
+.strike {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+  pointer-events: none;
+
+  path {
+    stroke-dasharray: 1 2;
+    animation: stroke-in 480ms 420ms var(--ease-in-out) both;
+  }
+}
+
+@keyframes stroke-in {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 56px;
+  margin-top: var(--space-2);
+
+  h2 {
+    font-size: 2rem;
+    animation: verdict 520ms var(--ease-spring);
+  }
+}
+
+@keyframes verdict {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+.key {
   display: flex;
   gap: var(--space-5);
   color: var(--color-text-muted);
-  font-weight: 600;
-  margin-bottom: var(--space-5);
-}
+  font-size: 0.9rem;
 
-.actions {
-  display: flex;
-  gap: var(--space-3);
-}
+  li {
+    position: relative;
+    padding-left: 22px;
+  }
 
-@media (max-width: 400px) {
-  .board {
-    grid-template-columns: repeat(3, 72px);
-    grid-template-rows: repeat(3, 72px);
+  li::before {
+    right: auto;
+    bottom: auto;
+    left: 0;
+    top: 0.28em;
   }
 }

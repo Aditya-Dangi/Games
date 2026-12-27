@@ -1,0 +1,129 @@
+<app-game-page-header gameId="ludo" />
+
+<section class="container play" style="--accent: var(--accent-ludo)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Who is playing"
+        [options]="tables"
+        [value]="store.table()"
+        (picked)="store.setTable($event)"
+      />
+    </div>
+
+    <div class="board">
+      <svg viewBox="0 0 15 15" aria-hidden="true">
+        @for (yard of yards; track $index) {
+          <g
+            [attr.transform]="'translate(' + yard[1] + ' ' + yard[0] + ')'"
+            [class.away]="!store.seats().includes($index)"
+          >
+            <rect width="6" height="6" rx=".5" [attr.fill]="info[$index].colour" />
+            <rect x=".7" y=".7" width="4.6" height="4.6" rx=".5" fill="#f6f8f3" />
+            @for (spot of yardSpots; track $index) {
+              <circle [attr.cx]="spot[1] + 1" [attr.cy]="spot[0] + 1" r=".62" class="spot" />
+            }
+            @if (store.turn() === $index && !verdict()) {
+              <rect x=".18" y=".18" width="5.64" height="5.64" rx=".4" class="turn" />
+            }
+          </g>
+        }
+        @for (square of squares; track $index) {
+          <rect
+            [attr.x]="square.col"
+            [attr.y]="square.row"
+            width="1"
+            height="1"
+            [attr.fill]="square.fill"
+            class="square"
+          />
+          @if (square.star) {
+            <path
+              [attr.transform]="'translate(' + (square.col + 0.5) + ' ' + (square.row + 0.5) + ')'"
+              d="M0-.36 .11-.11 .36-.11 .16 .06 .23 .32 0 .16-.23 .32-.16 .06-.36-.11-.11-.11Z"
+              class="star"
+            />
+          }
+        }
+        @for (home of homes; track home) {
+          <path [attr.d]="home" [attr.fill]="info[$index].colour" class="square" />
+        }
+      </svg>
+
+      @for (piece of pieces(); track piece.id) {
+        <button
+          type="button"
+          class="token"
+          [class.crowded]="piece.crowded"
+          [class.pickable]="canPick(piece.seat, piece.token)"
+          [disabled]="!canPick(piece.seat, piece.token)"
+          [style.left.%]="piece.x"
+          [style.top.%]="piece.y"
+          [style.--seat]="info[piece.seat].colour"
+          [attr.aria-label]="info[piece.seat].name + ' token ' + (piece.token + 1)"
+          (click)="store.choose(piece.token)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="info[piece.seat].sign" />
+          </svg>
+        </button>
+      }
+
+      @if (verdict()) {
+        <app-game-result
+          [heading]="verdict()"
+          [detail]="
+            store.table() === 'teams' ? 'All eight tokens are home.' : 'All four tokens are home.'
+          "
+          (again)="store.restart()"
+        />
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel roll">
+      <app-dice [value]="store.dice().value" [rolls]="store.dice().rolls" />
+      <p class="message" aria-live="polite">{{ store.message() }}</p>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!store.canRoll()"
+        (click)="store.roll()"
+      >
+        Roll the dice
+      </button>
+    </div>
+    <div class="panel">
+      @for (side of store.sides(); track $index) {
+        <ul class="table">
+          @if (side.length > 1) {
+            <li class="team">Team {{ $index + 1 }}</li>
+          }
+          @for (seat of side; track seat) {
+            <li [class.on]="store.turn() === seat" [style.--seat]="info[seat].colour">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="info[seat].sign" /></svg>
+              @if (store.names()[seat] === 'You' || store.isAi(seat)) {
+                <b>{{ store.names()[seat] }}</b>
+              } @else {
+                <app-player-name [seat]="store.seats().indexOf(seat)" />
+              }
+              <span class="count">{{ store.homeCount(seat) }} of 4 home</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (store.table() === 'teams') {
+        <p>
+          Partners sit opposite and can’t catch each other. Once your four are home, your rolls move
+          your partner’s.
+        </p>
+      }
+      <p>
+        A six, a capture or a token home earns another roll. Tokens on stars and start squares are
+        safe.
+      </p>
+      <button type="button" class="btn btn-ghost" (click)="store.restart()">Start over</button>
+    </div>
+  </aside>
+</section>

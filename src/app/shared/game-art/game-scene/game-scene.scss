@@ -1,0 +1,431 @@
+.fill-ink {
+  fill: var(--color-ink);
+}
+.fill-paper {
+  fill: #fbfcf8;
+}
+.fill-red {
+  fill: #f2543d;
+}
+.fill-accent {
+  fill: var(--accent);
+}
+.fill-tint {
+  fill: rgba(251, 252, 248, 0.42);
+}
+.fill-shade {
+  fill: rgba(11, 14, 13, 0.14);
+}
+.fill-tint-ink {
+  fill: rgba(11, 14, 13, 0.3);
+}
+
+.line,
+.thin {
+  stroke: var(--color-ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line:not(.piece),
+.thin {
+  fill: none;
+}
+.thin {
+  stroke-width: 6;
+}
+.hair {
+  stroke-width: 3;
+}
+.paper-line {
+  stroke: #fbfcf8;
+}
+.red-line {
+  stroke: #f2543d;
+}
+.faint {
+  opacity: 0.35;
+}
+
+.digit {
+  fill: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 740;
+  text-anchor: middle;
+}
+.huge {
+  font-size: 78px;
+  letter-spacing: -0.04em;
+}
+.on-ink {
+  fill: #fbfcf8;
+}
+
+.face {
+  fill: var(--color-ink);
+
+  path {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+}
+.paper-face {
+  fill: #fbfcf8;
+
+  path {
+    stroke: #fbfcf8;
+  }
+}
+
+/* Everything that turns or grows does so about its own middle. */
+.nudge,
+.arrive,
+.picks,
+.tumbles,
+.ripe,
+.ticks,
+.clears,
+.glides {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.slot-in {
+  animation: slot-in 4.6s infinite var(--ease-in-out);
+}
+@keyframes slot-in {
+  from,
+  12% {
+    translate: 26px -150px;
+  }
+  34%,
+  78% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  88%,
+  96% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  97% {
+    translate: 26px -150px;
+    opacity: 0;
+  }
+  to {
+    translate: 26px -150px;
+  }
+}
+.clears {
+  animation: clears 4.6s infinite;
+}
+@keyframes clears {
+  78% {
+    scale: 1;
+  }
+  88%,
+  96% {
+    scale: 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.plop {
+  animation: plop 3.6s infinite;
+}
+@keyframes plop {
+  from {
+    translate: 0 -170px;
+    animation-timing-function: ease-in;
+  }
+  24% {
+    translate: 0 0;
+    animation-timing-function: ease-out;
+  }
+  33% {
+    translate: 0 -24px;
+    animation-timing-function: ease-in;
+  }
+  42%,
+  88% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  to {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+
+.nudge {
+  animation: nudge 3.2s calc(var(--step) * 180ms) infinite;
+}
+@keyframes nudge {
+  8% {
+    scale: 1.14;
+  }
+  18%,
+  to {
+    scale: 1;
+  }
+}
+
+.border {
+  stroke-width: 5;
+}
+.arrive {
+  animation: arrive 6s calc(var(--step) * 520ms) infinite both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 -46px;
+  }
+  8%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  88%,
+  to {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+.glass {
+  stroke-width: 6;
+}
+.tips {
+  transform-origin: 90px 170px;
+  animation: tips 5s infinite var(--ease-in-out);
+}
+@keyframes tips {
+  from,
+  12% {
+    transform: none;
+  }
+  28%,
+  52% {
+    transform: translate(-14px, -92px) rotate(62deg);
+  }
+  68%,
+  to {
+    transform: none;
+  }
+}
+.empties {
+  animation: empties 5s infinite;
+}
+@keyframes empties {
+  30% {
+    opacity: 1;
+  }
+  48%,
+  96% {
+    opacity: 0;
+  }
+}
+.fills {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: fills 5s infinite;
+}
+@keyframes fills {
+  from,
+  30% {
+    scale: 1 0;
+  }
+  48%,
+  92% {
+    scale: 1 1;
+  }
+  to {
+    scale: 1 0;
+  }
+}
+
+.picks {
+  animation: picks 4.4s calc(var(--step) * 260ms) infinite;
+}
+@keyframes picks {
+  6% {
+    rotate: 5deg;
+    scale: 1.12;
+  }
+  14%,
+  to {
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+.gallop {
+  animation: gallop 4s infinite var(--ease-in-out);
+}
+@keyframes gallop {
+  from,
+  15% {
+    transform: none;
+  }
+  24% {
+    transform: translate(29px, -46px) rotate(5deg);
+  }
+  33%,
+  65% {
+    transform: translate(58px, 0);
+  }
+  74% {
+    transform: translate(29px, -46px) rotate(-5deg);
+  }
+  83%,
+  to {
+    transform: none;
+  }
+}
+
+.walks {
+  animation: walks 5s infinite steps(4);
+}
+@keyframes walks {
+  60%,
+  90% {
+    translate: 72px 0;
+  }
+}
+.tumbles {
+  animation: tumbles 5s infinite var(--ease-spring);
+}
+@keyframes tumbles {
+  12% {
+    transform: translateY(-14px) rotate(200deg);
+  }
+  20%,
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.falls {
+  animation: falls 8s calc(var(--step) * 380ms) infinite both;
+}
+@keyframes falls {
+  from {
+    opacity: 0;
+    translate: 0 -200px;
+    animation-timing-function: ease-in;
+  }
+  1% {
+    opacity: 1;
+  }
+  6%,
+  84% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  90%,
+  to {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+
+.track {
+  stroke: rgba(11, 14, 13, 0.13);
+  stroke-width: 34;
+}
+.slides {
+  stroke-width: 30;
+  stroke-dasharray: 34 100;
+  animation: slides 5.4s infinite linear;
+}
+@keyframes slides {
+  from {
+    stroke-dashoffset: 34;
+  }
+  86%,
+  to {
+    stroke-dashoffset: -66;
+  }
+}
+.ripe {
+  animation: ripe 5.4s infinite;
+}
+@keyframes ripe {
+  from,
+  84% {
+    scale: 1;
+  }
+  90%,
+  96% {
+    scale: 0;
+  }
+}
+
+.drops {
+  animation: drops 3.8s infinite steps(6);
+}
+@keyframes drops {
+  from {
+    translate: 0 -190px;
+  }
+  60%,
+  to {
+    translate: 0 0;
+  }
+}
+
+.waves {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: waves 900ms infinite alternate ease-in-out;
+}
+@keyframes waves {
+  to {
+    transform: skewY(9deg) scaleX(0.86);
+  }
+}
+.ticks {
+  animation: ticks 1.3s infinite;
+}
+@keyframes ticks {
+  20% {
+    scale: 1.2;
+  }
+}
+
+.towers {
+  animation: towers 4.2s infinite linear;
+}
+@keyframes towers {
+  to {
+    translate: -200px 0;
+  }
+}
+.outlined {
+  stroke: var(--color-ink);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+.glides {
+  animation: glides 1.5s infinite alternate ease-in-out;
+}
+@keyframes glides {
+  from {
+    transform: translateY(16px) rotate(9deg);
+  }
+  to {
+    transform: translateY(-20px) rotate(-11deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,328 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fill-ink {
+  fill: var(--color-ink);
+}
+.fill-paper {
+  fill: #fbfcf8;
+}
+.fill-red {
+  fill: var(--p1);
+}
+.fill-accent {
+  fill: var(--accent);
+}
+.fill-tint {
+  fill: rgba(251, 252, 248, 0.34);
+}
+.fill-shade {
+  fill: rgba(11, 14, 13, 0.14);
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.thin {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.paper-line {
+  stroke: #fbfcf8;
+  stroke-width: 7;
+}
+.ring {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 11;
+}
+
+.digit {
+  fill: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.digit.small {
+  font-size: 30px;
+}
+.on-ink {
+  fill: #fbfcf8;
+}
+
+/* Tic-Tac-Toe: a whole game, one stroke at a time. */
+.grid-line {
+  stroke-width: 8;
+}
+.draw {
+  stroke-width: 15;
+  stroke-dasharray: 1 2;
+  animation: draw 9s calc(var(--step) * 800ms) infinite both;
+}
+.draw.paper {
+  stroke: #fbfcf8;
+}
+.draw.strike {
+  stroke: var(--p1);
+  stroke-width: 9;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+  6%,
+  84% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+}
+
+/* Sudoku: the missing digits arrive. */
+.late {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arrive 6s calc(var(--step) * 700ms) infinite both;
+}
+@keyframes arrive {
+  from,
+  8% {
+    scale: 0;
+  }
+  13% {
+    scale: 1.3;
+  }
+  17%,
+  84% {
+    scale: 1;
+  }
+  90%,
+  to {
+    scale: 0;
+  }
+}
+
+/* Hangman */
+.swing {
+  transform-origin: 202px 28px;
+  animation: swing 3.4s infinite alternate var(--ease-in-out);
+}
+@keyframes swing {
+  from {
+    rotate: 7deg;
+  }
+  to {
+    rotate: -7deg;
+  }
+}
+.tile-flip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tile-flip 4s infinite;
+}
+@keyframes tile-flip {
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-12px) scaleY(0.08);
+  }
+  90% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Bubble Game */
+.shine {
+  fill: none;
+  stroke: rgba(108, 201, 245, 0.55);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: float 4s calc(var(--step) * -900ms) infinite alternate ease-in-out;
+}
+.float.pops {
+  animation: pop 4.6s infinite;
+}
+@keyframes float {
+  from {
+    translate: -4px 9px;
+  }
+  to {
+    translate: 5px -11px;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0;
+  }
+  10%,
+  78% {
+    scale: 1;
+    opacity: 1;
+  }
+  86% {
+    scale: 1.35;
+    opacity: 0;
+  }
+  to {
+    scale: 1.35;
+    opacity: 0;
+  }
+}
+
+/* Stone Paper Scissors */
+.bob {
+  animation: bob 2.7s calc(var(--step) * 300ms) infinite var(--ease-in-out);
+}
+@keyframes bob {
+  35% {
+    translate: 0 -22px;
+  }
+  55%,
+  to {
+    translate: 0 0;
+  }
+}
+.blade {
+  transform-origin: 310px 154px;
+  animation: snip 1.35s infinite alternate ease-in-out;
+}
+.blade.right {
+  animation-name: snip-right;
+}
+@keyframes snip {
+  to {
+    rotate: -17deg;
+  }
+}
+@keyframes snip-right {
+  to {
+    rotate: 17deg;
+  }
+}
+
+/* Memory Matcher: two cards turn and match. */
+.turn-away,
+.turn-in {
+  transform-origin: 42px 57px;
+  animation: turn-away 6s calc(var(--step) * 700ms) infinite both;
+}
+.turn-in {
+  animation-name: turn-in;
+}
+@keyframes turn-away {
+  from,
+  12% {
+    transform: none;
+  }
+  16%,
+  84% {
+    transform: scaleX(0);
+  }
+  88%,
+  to {
+    transform: none;
+  }
+}
+@keyframes turn-in {
+  from,
+  16% {
+    transform: scaleX(0);
+  }
+  20%,
+  80% {
+    transform: none;
+  }
+  84%,
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Snake & Ladder */
+.snake {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+.tongue {
+  fill: none;
+  stroke: var(--p1);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.gleam {
+  fill: rgba(255, 255, 255, 0.6);
+}
+.slither {
+  transform-origin: 270px 145px;
+  animation: slither 2.6s infinite alternate ease-in-out;
+}
+@keyframes slither {
+  from {
+    transform: rotate(-3deg) skewX(-5deg);
+  }
+  to {
+    transform: rotate(3deg) skewX(5deg);
+  }
+}
+.hopper {
+  animation: hopper 5s infinite var(--ease-in-out);
+}
+@keyframes hopper {
+  from,
+  12% {
+    transform: none;
+  }
+  18% {
+    transform: translate(30px, -34px);
+  }
+  24%,
+  34% {
+    transform: translate(60px, 0);
+  }
+  40% {
+    transform: translate(90px, -34px);
+  }
+  46%,
+  88% {
+    transform: translate(120px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  svg * {
+    animation: none !important;
+  }
+}

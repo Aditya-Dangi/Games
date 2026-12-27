@@ -1,0 +1,123 @@
+.board {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 660px);
+}
+
+.words {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+
+  &.shake {
+    animation: shake 360ms;
+  }
+
+  button {
+    min-width: 0;
+    height: clamp(62px, 12dvh, 92px);
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+    font-size: clamp(0.82rem, 3.4vw, 1.12rem);
+    font-weight: 660;
+    letter-spacing: -0.015em;
+    transition:
+      background-color 180ms,
+      color 180ms,
+      scale 240ms var(--ease-spring);
+
+    &:hover {
+      background: var(--tile-hover);
+    }
+
+    &.long {
+      font-size: clamp(0.68rem, 2.7vw, 1.05rem);
+    }
+
+    &.picked {
+      background: var(--color-text);
+      color: var(--color-bg);
+      scale: 0.95;
+    }
+  }
+}
+
+.group {
+  display: grid;
+  place-content: center;
+  min-height: clamp(62px, 12dvh, 92px);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--level);
+  color: var(--color-ink);
+  text-align: center;
+  animation: land 560ms calc(var(--order) * 260ms) var(--ease-spring) backwards;
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 740;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    font-weight: 500;
+  }
+
+  &[data-level='0'] {
+    --level: #f3c34d;
+  }
+  &[data-level='1'] {
+    --level: #8fd694;
+  }
+  &[data-level='2'] {
+    --level: #7cc0f7;
+  }
+  &[data-level='3'] {
+    --level: #c0a1f5;
+  }
+}
+
+.message {
+  min-height: 1.6em;
+  font-weight: 600;
+}
+
+.lives {
+  display: flex;
+  gap: var(--space-2);
+
+  i {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition:
+      scale 420ms var(--ease-spring),
+      background-color 300ms;
+
+    &.gone {
+      background: var(--color-border-strong);
+      scale: 0.45;
+    }
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(70px) scale(0.92);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -8px 0;
+  }
+  40%,
+  80% {
+    translate: 8px 0;
+  }
+}

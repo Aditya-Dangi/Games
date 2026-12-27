@@ -1,0 +1,4 @@
+.stage {
+  width: min(100%, 580px, max(300px, 100dvh - 335px));
+  outline: 4px solid var(--accent);
+}

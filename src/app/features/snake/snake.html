@@ -1,0 +1,73 @@
+<app-game-page-header gameId="snake" />
+
+<section class="container play" style="--accent: var(--accent-worm)">
+  <div class="play-board">
+    <div class="play-toolbar">
+      <app-segmented
+        label="Speed"
+        [options]="speeds"
+        [value]="speed()"
+        (picked)="speed.set($event)"
+      />
+    </div>
+
+    <div class="stage" appSwipe [continuous]="true" (swiped)="steer($event)">
+      <canvas #canvas role="img" aria-label="Snake board. Steer with the arrow keys."></canvas>
+      @switch (status()) {
+        @case ('ready') {
+          <div class="stage-start">
+            <button type="button" class="btn btn-primary" (click)="start()">Start</button>
+            <p>Arrow keys or WASD. On a phone, swipe.</p>
+          </div>
+        }
+        @case ('paused') {
+          <div class="stage-start">
+            <button type="button" class="btn btn-primary" (click)="togglePause()">Carry on</button>
+          </div>
+        }
+        @case ('over') {
+          <app-game-result
+            [heading]="eaten() + ' eaten'"
+            [detail]="resultDetail()"
+            (again)="start()"
+          />
+        }
+      }
+    </div>
+  </div>
+
+  <aside class="play-side">
+    <div class="panel">
+      <dl class="figures">
+        <div>
+          <dt>Eaten</dt>
+          <dd aria-live="polite">{{ eaten() }}</dd>
+        </div>
+        <div>
+          <dt>Your best</dt>
+          <dd>{{ best() || '–' }}</dd>
+        </div>
+      </dl>
+      @if (status() === 'running' || status() === 'paused') {
+        <button type="button" class="btn btn-ghost" (click)="togglePause()">
+          {{ status() === 'paused' ? 'Carry on' : 'Pause' }}
+        </button>
+      }
+    </div>
+    <div class="panel">
+      <h2>Watch it play</h2>
+      <p>
+        The AI plans the shortest way to the food, then checks it could still reach its own tail
+        afterwards. If not, it goes the long way round and waits for a better moment.
+      </p>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [attr.aria-pressed]="autopilot()"
+        (click)="toggleAutopilot()"
+      >
+        {{ autopilot() ? 'Take over' : 'Let the AI steer' }}
+      </button>
+    </div>
+  </aside>
+</section>

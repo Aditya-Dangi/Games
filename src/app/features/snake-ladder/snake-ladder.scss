@@ -1,277 +1,282 @@
-.game {
-  padding-bottom: var(--space-8);
-}
+@use '../../shared/seat-shapes' as *;
 
-.layout {
-  display: flex;
-  gap: var(--space-7);
-  align-items: flex-start;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.board-panel {
-  width: min(560px, 100%);
+.board-wrap {
+  position: relative;
+  width: min(100%, 680px, max(440px, 100dvh - 372px));
+  overflow: hidden;
+  border-radius: var(--radius-lg);
 }
 
 .board {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  grid-template-rows: repeat(10, 1fr);
+  grid-template: repeat(10, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr));
   aspect-ratio: 1;
-  border: 2px solid var(--color-text-faint);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-  background: var(--color-bg-elevated);
+  background: color-mix(in srgb, var(--accent) 16%, #fff);
+  color: var(--color-ink);
 }
 
 .cell {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding: 3px 4px;
-  font-size: clamp(0.5rem, 1.4vw, 0.7rem);
-  font-weight: 600;
-  color: var(--color-text-faint);
-  border: 1px solid var(--color-border);
+  padding: 5% 0 0 8%;
+  font-size: clamp(0.56rem, 1.5vw, 0.85rem);
+  font-weight: 650;
+  line-height: 1.2;
 
-  &.ladder {
-    background: color-mix(in srgb, var(--color-success) 14%, transparent);
-  }
-
-  &.snake {
-    background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  &.dark {
+    background: color-mix(in srgb, var(--accent) 52%, #fff);
   }
 }
 
-.connectors {
+.drawing {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+}
 
-  line {
-    stroke-width: 1.4;
-    stroke-linecap: round;
+.rails,
+.rungs {
+  fill: none;
+  stroke: #d9791a;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+}
 
-    &.ladder {
-      stroke: var(--color-success);
-      stroke-dasharray: 2 1.4;
-      opacity: 0.85;
-    }
+.rungs {
+  stroke: #f2a14a;
+  stroke-width: 0.85;
+}
 
-    &.snake {
-      stroke: var(--color-danger);
-      opacity: 0.85;
-    }
+.body {
+  fill: var(--snake);
+}
+
+.scales {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.75;
+  stroke-dasharray: 1.1 2.3;
+  stroke-linecap: round;
+  animation: scales 2.4s linear infinite;
+}
+
+.eye {
+  fill: #fff;
+}
+
+.tongue {
+  fill: none;
+  stroke: #d7263d;
+  stroke-width: 0.45;
+  stroke-linecap: round;
+  animation: tongue 5s var(--delay) infinite;
+}
+
+@keyframes scales {
+  to {
+    stroke-dashoffset: -3.4;
+  }
+}
+
+@keyframes tongue {
+  from,
+  84%,
+  90%,
+  96%,
+  to {
+    transform: scaleX(0.4);
+  }
+  87%,
+  93% {
+    transform: none;
   }
 }
 
 .token {
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  border: 2px solid var(--color-bg-elevated);
-  transition: left var(--move-duration, 260ms) var(--move-ease, var(--ease-out)),
-    top var(--move-duration, 260ms) var(--move-ease, var(--ease-out));
-  z-index: 2;
+  z-index: 1;
+  width: 5.6%;
+  aspect-ratio: 1;
+  translate: -72% -50%;
+  transition:
+    left 240ms var(--ease-in-out),
+    top 240ms var(--ease-in-out);
 
-  &.player-1 {
-    background: var(--color-primary-strong);
-    z-index: 3;
+  &[data-seat='1'] {
+    translate: -28% -44%;
   }
 
-  &.player-2 {
-    background: var(--accent-snake);
+  /* Three or four share a square by taking a corner each. */
+  .crowded & {
+    width: 4.7%;
+    translate: -92% -96%;
+
+    &[data-seat='1'] {
+      translate: -8% -96%;
+    }
+
+    &[data-seat='2'] {
+      translate: -92% -10%;
+    }
+
+    &[data-seat='3'] {
+      translate: -8% -10%;
+    }
   }
 
-  &.climbing {
-    animation: token-climb var(--move-duration, 700ms) ease-in-out;
-    z-index: 4;
+  &.active {
+    z-index: 2;
   }
 
-  &.sliding {
-    animation: token-slide var(--move-duration, 550ms) ease-in;
-    z-index: 4;
+  /* On a snake or a ladder the position is set on every frame. */
+  &.gliding {
+    transition: none;
   }
 
-  &.bounce {
-    animation: token-bounce 260ms var(--ease-out);
+  span {
+    display: block;
+    height: 100%;
+    border: 2px solid var(--color-ink);
+    background: var(--player);
+    box-shadow: 0 4px 0 var(--color-ink);
+    @include seat-shapes;
+  }
+
+  .hop-odd {
+    animation: hop-odd 250ms var(--ease-out);
+  }
+
+  .hop-even {
+    animation: hop-even 250ms var(--ease-out);
+  }
+
+  .climb {
+    animation: climb 220ms infinite;
+  }
+
+  .slide {
+    animation: slide 420ms linear infinite;
   }
 }
 
-@keyframes token-bounce {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
+/* The same hop twice: changing the name is what restarts it. */
+@keyframes hop-odd {
+  45% {
+    transform: translateY(-85%) scale(1.14);
   }
-  40% {
-    transform: translate(-50%, -50%) scale(1.4);
+  88% {
+    transform: scale(1.12, 0.84);
   }
-  100% {
-    transform: translate(-50%, -50%) scale(1);
+}
+@keyframes hop-even {
+  45% {
+    transform: translateY(-85%) scale(1.14);
+  }
+  88% {
+    transform: scale(1.12, 0.84);
   }
 }
 
-@keyframes token-climb {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
-  }
+@keyframes climb {
   25% {
-    transform: translate(-50%, -55%) translateX(-3px) rotate(-8deg) scale(1.05);
-  }
-  50% {
-    transform: translate(-50%, -50%) translateX(0) rotate(0deg) scale(1.1);
+    transform: rotate(-11deg);
   }
   75% {
-    transform: translate(-50%, -55%) translateX(3px) rotate(8deg) scale(1.05);
+    transform: rotate(11deg);
   }
 }
 
-@keyframes token-slide {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) rotate(14deg) scale(0.85);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+@keyframes slide {
+  to {
+    transform: rotate(-360deg);
   }
 }
 
-.side-panel {
-  width: min(280px, 100%);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
+.roll {
+  justify-items: center;
+  text-align: center;
 
-.turn-indicator {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 600;
-  color: var(--color-text-muted);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  .btn {
+    width: 100%;
+    min-height: 54px;
+  }
 
-  &.active-turn {
-    background: color-mix(in srgb, var(--accent-snake) 16%, transparent);
-    color: var(--color-text);
+  .waiting {
+    opacity: 0.45;
+    cursor: default;
   }
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+/* Dice beside the button, so they stay on screen together with the board. */
+@media (max-width: 960px) {
+  .roll {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
 
-  &.player-1 {
-    background: var(--color-primary-strong);
+    app-dice {
+      grid-row: span 2;
+    }
   }
-
-  &.player-2 {
-    background: var(--accent-snake);
-  }
-}
-
-.dice {
-  align-self: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-md);
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  padding: 10px;
-  transition: transform 150ms ease-in-out;
-
-  &.rolling {
-    animation: dice-shake 500ms ease-in-out;
-  }
-}
-
-.pip-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 3px;
-  width: 100%;
-  height: 100%;
-}
-
-.pip {
-  border-radius: 50%;
-  background: transparent;
-
-  &.on {
-    background: var(--accent-snake);
-  }
-}
-
-.roll-btn {
-  width: 100%;
 }
 
 .message {
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  min-height: 2.5em;
-  text-align: center;
+  display: grid;
+  place-items: center;
+  min-height: 3em;
+  color: var(--color-text) !important;
 }
 
-.result-banner {
+.odds {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  text-align: center;
+  gap: 3px;
+  height: 22px;
 
-  p {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: var(--color-text);
+  span {
+    flex-basis: 0;
+    border-radius: 4px;
+    background: var(--player);
+    transition: flex-grow 900ms var(--ease-out);
   }
 }
 
-.restart-btn {
-  width: 100%;
+.odds-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-text) !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  span::before {
+    content: '';
+    display: inline-block;
+    width: 0.65em;
+    height: 0.65em;
+    margin-right: 0.45em;
+    border-radius: 2px;
+    background: var(--player);
+  }
 }
 
-@keyframes dice-shake {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-8deg);
-  }
-  75% {
-    transform: rotate(8deg);
-  }
-}
+.outlook {
+  display: grid;
+  gap: var(--space-2);
+  font-size: 0.95rem;
 
-@media (prefers-reduced-motion: reduce) {
-  .dice.rolling {
-    animation: none;
+  b {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-right: var(--space-2);
+    border-radius: 6px;
+    background: var(--color-danger);
+    color: var(--color-ink);
   }
 
-  .token {
-    &.climbing,
-    &.sliding,
-    &.bounce {
-      animation: none;
-    }
+  .good b {
+    background: var(--accent);
   }
 }
