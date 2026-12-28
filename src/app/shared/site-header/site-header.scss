@@ -12,6 +12,7 @@
 
 .bar {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: var(--space-6);
   height: var(--header-h);
@@ -141,7 +142,7 @@ kbd {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .bar {
     gap: var(--space-3);
   }

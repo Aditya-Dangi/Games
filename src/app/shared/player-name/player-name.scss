@@ -66,3 +66,16 @@ input {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* The name needs the pencil's room here, so an underline says it can be changed. */
+@media (max-width: 420px) {
+  svg {
+    display: none;
+  }
+
+  button .name {
+    font-size: 0.95rem;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+}

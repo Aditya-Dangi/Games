@@ -175,6 +175,6 @@ p {
 
 @media (max-width: 960px) {
   :host {
-    --tile: clamp(72px, 19vw, 118px);
+    --tile: clamp(52px, 19vw, 118px);
   }
 }

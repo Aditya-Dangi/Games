@@ -4,12 +4,15 @@
   column-gap: 0.24em;
 }
 
-/* Clips the letters while they rise; the padding keeps descenders visible. */
+/* Clips the letters while they rise. The padding keeps descenders visible, and
+   the end of the last letter, which tight letter spacing pushes past the box. */
 .word {
   display: inline-flex;
+  /* Without this a narrow column squeezes the word, and the clipping eats its last letter. */
+  flex: none;
   overflow: hidden;
-  padding: 0.06em 0.02em 0.2em;
-  margin: -0.06em -0.02em -0.2em;
+  padding: 0.06em 0.1em 0.2em 0.02em;
+  margin: -0.06em -0.1em -0.2em -0.02em;
 }
 
 .letter {

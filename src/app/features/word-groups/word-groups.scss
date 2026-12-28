@@ -16,7 +16,7 @@
   button {
     min-width: 0;
     height: clamp(62px, 12dvh, 92px);
-    padding: 0 4px;
+    padding: 0 2px;
     border: 0;
     border-radius: var(--radius-md);
     background: var(--color-surface-alt);
@@ -33,7 +33,7 @@
     }
 
     &.long {
-      font-size: clamp(0.68rem, 2.7vw, 1.05rem);
+      font-size: clamp(0.62rem, 2.7vw, 1.05rem);
     }
 
     &.picked {
